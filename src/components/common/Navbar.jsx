@@ -1,191 +1,222 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
-import { Menu, X, MessageCircle, ShoppingCart } from "lucide-react";
+import {
+  Menu,
+  X,
+  MessageCircle,
+  ShoppingCart,
+  ChevronRight,
+} from "lucide-react";
 
 import { useCart } from "../../context/useCart";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-
   const { cartCount } = useCart();
 
   const navLinks = [
     { name: "হোম", path: "/" },
     { name: "আমাদের সম্পর্কে", path: "/about" },
     { name: "পণ্যসমূহ", path: "/products" },
+    { name: "পাইকারি", path: "/paikari" },
     { name: "পণ্যের উৎস", path: "/source-information" },
     { name: "যোগাযোগ", path: "/contact" },
   ];
 
+  const whatsappLink = "https://wa.me/8801838041204";
+
   const closeMenu = () => setIsOpen(false);
 
-  const navLinkClass = ({ isActive }) =>
-    `text-[15px] font-medium transition-colors duration-300 ${
-      isActive
-        ? "text-orange-500 font-bold underline"
-        : "text-gray-600 hover:text-primary"
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleEscape = (event) => {
+      if (event.key === "Escape") closeMenu();
+    };
+
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [isOpen]);
+
+  const safeCartCount = Math.max(0, Number(cartCount) || 0);
+  const displayedCartCount = safeCartCount > 99 ? "99+" : safeCartCount;
+
+  const desktopLinkClass = ({ isActive }) =>
+    `relative whitespace-nowrap py-2 text-sm font-semibold transition-colors duration-200 ${
+      isActive ? "text-[#176b45]" : "text-gray-600 hover:text-[#176b45]"
     }`;
 
-  const mobileNavLinkClass = ({ isActive }) =>
-    `px-4 py-3 rounded-lg font-medium transition-colors ${
+  const mobileLinkClass = ({ isActive }) =>
+    `flex items-center justify-between rounded-xl px-4 py-3.5 text-sm font-semibold transition-colors ${
       isActive
-        ? "bg-primary/10 text-orange-500 font-bold"
-        : "text-gray-700 hover:bg-base-200"
+        ? "bg-[#eaf5ee] text-[#176b45]"
+        : "text-gray-700 hover:bg-gray-50"
     }`;
 
   return (
-    <nav
-      className="bg-white border-b border-base-300"
-      aria-label="প্রধান নেভিগেশন"
-    >
-      <div className="container mx-auto px-4 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          {/* Logo */}
-          <Link
-            to="/"
-            onClick={closeMenu}
-            className="flex items-center"
-            aria-label="Trust Mart হোমপেজে যান"
-          >
-            <img
-              src="/images/logo.png"
-              alt="Trust Mart - বিশ্বস্ত অনলাইন শপিং"
-              title="Trust Mart"
-              width="288"
-              height="48"
-              decoding="async"
-              className="w-64 sm:w-72 h-12 object-contain"
-            />
-          </Link>
-
-          {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-7">
-            {navLinks.map((link) => (
-              <NavLink
-                key={link.path}
-                to={link.path}
-                end={link.path === "/"}
-                className={navLinkClass}
-              >
-                {link.name}
-              </NavLink>
-            ))}
-          </div>
-
-          {/* Desktop Actions */}
-          <div className="hidden lg:flex items-center gap-4">
-            {/* Shopping Cart */}
+    <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/95 shadow-sm backdrop-blur-md">
+      <nav aria-label="প্রধান নেভিগেশন">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="flex h-[76px] items-center justify-between gap-4">
+            {/* Logo */}
             <Link
-              to="/cart"
-              aria-label={`শপিং কার্ট, ${cartCount}টি পণ্য`}
-              className="relative flex items-center justify-center w-11 h-11 rounded-full bg-base-200 hover:bg-primary/10 text-primary transition-colors"
-            >
-              <ShoppingCart size={21} aria-hidden="true" />
-
-              {cartCount > 0 && (
-                <span
-                  aria-hidden="true"
-                  className="absolute -top-1 -right-1 min-w-5 h-5 px-1 flex items-center justify-center rounded-full bg-orange-500 text-white text-xs font-bold"
-                >
-                  {cartCount > 99 ? "99+" : cartCount}
-                </span>
-              )}
-            </Link>
-
-            {/* WhatsApp */}
-            <a
-              href="https://wa.me/8801838041204"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Trust Mart-এর সঙ্গে WhatsApp-এ যোগাযোগ করুন (নতুন ট্যাবে খুলবে)"
-              className="btn bg-primary hover:bg-accent text-white border-none rounded-full px-6"
-            >
-              <MessageCircle size={18} aria-hidden="true" />
-              যোগাযোগ করুন
-            </a>
-          </div>
-
-          {/* Mobile Actions */}
-          <div className="flex lg:hidden items-center gap-2">
-            {/* Mobile Shopping Cart */}
-            <Link
-              to="/cart"
+              to="/"
               onClick={closeMenu}
-              aria-label={`শপিং কার্ট, ${cartCount}টি পণ্য`}
-              className="relative flex items-center justify-center btn btn-ghost btn-circle text-primary"
+              className="flex shrink-0 items-center"
+              aria-label="Trust Mart হোমপেজে যান"
             >
-              <ShoppingCart size={23} aria-hidden="true" />
-
-              {cartCount > 0 && (
-                <span
-                  aria-hidden="true"
-                  className="absolute top-0 right-0 min-w-5 h-5 px-1 flex items-center justify-center rounded-full bg-orange-500 text-white text-xs font-bold"
-                >
-                  {cartCount > 99 ? "99+" : cartCount}
-                </span>
-              )}
+              <img
+                src="/images/logo.png"
+                alt="Trust Mart Logo"
+                title="Trust Mart"
+                width="288"
+                height="48"
+                fetchPriority="high"
+                decoding="async"
+                className="h-11 w-52 object-contain object-left sm:w-64"
+              />
             </Link>
 
-            {/* Mobile Menu Button */}
-            <button
-              type="button"
-              onClick={() => setIsOpen((previous) => !previous)}
-              className="btn btn-ghost btn-circle text-primary"
-              aria-label={isOpen ? "মেনু বন্ধ করুন" : "মেনু খুলুন"}
-              aria-expanded={isOpen}
-              aria-controls="mobile-navigation"
-            >
-              {isOpen ? (
-                <X size={26} aria-hidden="true" />
-              ) : (
-                <Menu size={26} aria-hidden="true" />
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Navigation */}
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div
-              id="mobile-navigation"
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.25 }}
-              className="lg:hidden overflow-hidden"
-            >
-              <div className="flex flex-col gap-1 pb-5">
-                {navLinks.map((link) => (
-                  <NavLink
-                    key={link.path}
-                    to={link.path}
-                    end={link.path === "/"}
-                    onClick={closeMenu}
-                    className={mobileNavLinkClass}
-                  >
-                    {link.name}
-                  </NavLink>
-                ))}
-
-                {/* Mobile WhatsApp Button */}
-                <a
-                  href="https://wa.me/8801838041204"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="WhatsApp-এ Trust Mart-এর সঙ্গে যোগাযোগ করুন (নতুন ট্যাবে খুলবে)"
-                  className="btn bg-primary hover:bg-accent text-white border-none rounded-lg mt-3"
+            {/* Desktop Navigation */}
+            <div className="hidden items-center gap-5 xl:gap-7 lg:flex">
+              {navLinks.map((link) => (
+                <NavLink
+                  key={link.path}
+                  to={link.path}
+                  end={link.path === "/"}
+                  className={desktopLinkClass}
                 >
-                  <MessageCircle size={18} aria-hidden="true" />
-                  WhatsApp-এ যোগাযোগ করুন
-                </a>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </nav>
+                  {({ isActive }) => (
+                    <>
+                      {link.name}
+                      {isActive && (
+                        <motion.span
+                          layoutId="navbar-active-indicator"
+                          className="absolute -bottom-[27px] left-0 right-0 h-[3px] rounded-full bg-[#176b45]"
+                        />
+                      )}
+                    </>
+                  )}
+                </NavLink>
+              ))}
+            </div>
+
+            {/* Desktop Actions */}
+            <div className="hidden items-center gap-3 lg:flex">
+              <Link
+                to="/cart"
+                aria-label={`শপিং কার্ট, ${safeCartCount}টি পণ্য`}
+                className="relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-100 bg-gray-50 text-[#176b45] transition hover:border-[#c9e4d2] hover:bg-[#eaf5ee]"
+              >
+                <ShoppingCart size={20} aria-hidden="true" />
+                {safeCartCount > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold text-white">
+                    {displayedCartCount}
+                  </span>
+                )}
+              </Link>
+
+              <a
+                href={whatsappLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp-এ যোগাযোগ করুন"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#176b45] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#105237] hover:shadow-md"
+              >
+                <MessageCircle size={17} />
+                যোগাযোগ করুন
+              </a>
+            </div>
+
+            {/* Mobile Actions */}
+            <div className="flex items-center gap-2 lg:hidden">
+              <Link
+                to="/cart"
+                onClick={closeMenu}
+                aria-label={`শপিং কার্ট, ${safeCartCount}টি পণ্য`}
+                className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[#eaf5ee] text-[#176b45]"
+              >
+                <ShoppingCart size={21} />
+                {safeCartCount > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold text-white">
+                    {displayedCartCount}
+                  </span>
+                )}
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => setIsOpen((previous) => !previous)}
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-50 text-[#176b45] transition hover:bg-[#eaf5ee]"
+                aria-label={isOpen ? "মেনু বন্ধ করুন" : "মেনু খুলুন"}
+                aria-expanded={isOpen}
+                aria-controls="mobile-navigation"
+              >
+                {isOpen ? <X size={24} /> : <Menu size={24} />}
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile Navigation */}
+          <AnimatePresence initial={false}>
+            {isOpen && (
+              <motion.div
+                id="mobile-navigation"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.22 }}
+                className="overflow-hidden lg:hidden"
+              >
+                <div className="border-t border-gray-100 py-4">
+                  <div className="mb-3 px-4">
+                    <p className="text-xs font-bold uppercase tracking-wider text-gray-400">
+                      প্রধান মেনু
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    {navLinks.map((link) => (
+                      <NavLink
+                        key={link.path}
+                        to={link.path}
+                        end={link.path === "/"}
+                        onClick={closeMenu}
+                        className={mobileLinkClass}
+                      >
+                        {({ isActive }) => (
+                          <>
+                            {link.name}
+                            <ChevronRight
+                              size={17}
+                              className={
+                                isActive ? "text-[#176b45]" : "text-gray-300"
+                              }
+                            />
+                          </>
+                        )}
+                      </NavLink>
+                    ))}
+                  </div>
+
+                  <a
+                    href={whatsappLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="WhatsApp-এ যোগাযোগ করুন"
+                    className="mt-4 flex h-12 items-center justify-center gap-2 rounded-xl bg-[#176b45] font-bold text-white transition hover:bg-[#105237]"
+                  >
+                    <MessageCircle size={18} />
+                    WhatsApp-এ যোগাযোগ করুন
+                  </a>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </nav>
+    </header>
   );
 };
 

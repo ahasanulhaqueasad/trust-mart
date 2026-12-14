@@ -1,427 +1,316 @@
-import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+
 import {
-  LogOut,
-  RefreshCw,
+  LayoutDashboard,
+  Package,
   ShoppingBag,
-  Clock,
-  CheckCircle,
-  XCircle,
-  LoaderCircle,
+  Users,
+  Tags,
+  CreditCard,
+  MessageSquare,
+  Settings,
+  LogOut,
+  Menu,
+  X,
+  ExternalLink,
+  Store,
+  ChevronRight,
   ShieldCheck,
-  Home,
 } from "lucide-react";
 
 import { supabase } from "../lib/supabase";
 
-const ORDER_STATUSES = [
-  "pending",
-  "confirmed",
-  "processing",
-  "shipped",
-  "delivered",
-  "cancelled",
+const menuItems = [
+  {
+    title: "Dashboard",
+    path: "/admin",
+    icon: LayoutDashboard,
+    end: true,
+  },
+  {
+    title: "Products",
+    path: "/admin/products",
+    icon: Package,
+  },
+  {
+    title: "Orders",
+    path: "/admin/orders",
+    icon: ShoppingBag,
+  },
+  {
+    title: "Customers",
+    path: "/admin/customers",
+    icon: Users,
+    disabled: true,
+  },
+  {
+    title: "Categories",
+    path: "/admin/categories",
+    icon: Tags,
+    disabled: true,
+  },
+  {
+    title: "Payments",
+    path: "/admin/payments",
+    icon: CreditCard,
+    disabled: true,
+  },
+  {
+    title: "Reviews",
+    path: "/admin/reviews",
+    icon: MessageSquare,
+    disabled: true,
+  },
+  {
+    title: "Settings",
+    path: "/admin/settings",
+    icon: Settings,
+    disabled: true,
+  },
 ];
 
-const STATUS_LABELS = {
-  pending: "Pending",
-  confirmed: "Confirmed",
-  processing: "Processing",
-  shipped: "Shipped",
-  delivered: "Delivered",
-  cancelled: "Cancelled",
-};
-
-const PAYMENT_LABELS = {
-  pending: "Pending",
-  verified: "Verified",
-  rejected: "Rejected",
-};
-
 const AdminDashboard = () => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [updatingId, setUpdatingId] = useState(null);
+  const currentPage =
+    menuItems.find(
+      (item) =>
+        !item.disabled &&
+        (item.end
+          ? location.pathname === item.path
+          : location.pathname.startsWith(item.path)),
+    )?.title || "Admin Panel";
 
-  // Fetch orders from Supabase
-  const fetchOrders = useCallback(async () => {
-    setError("");
-
-    try {
-      const { data, error: fetchError } = await supabase
-        .from("orders")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (fetchError) {
-        throw fetchError;
-      }
-
-      setOrders(data || []);
-    } catch (err) {
-      setError(err.message || "অর্ডার লোড করা যায়নি।");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  // Initial data loading
-  useEffect(() => {
-    let active = true;
-
-    const loadOrders = async () => {
-      try {
-        const { data, error: fetchError } = await supabase
-          .from("orders")
-          .select("*")
-          .order("created_at", { ascending: false });
-
-        if (fetchError) {
-          throw fetchError;
-        }
-
-        if (active) {
-          setOrders(data || []);
-        }
-      } catch (err) {
-        if (active) {
-          setError(err.message || "অর্ডার লোড করা যায়নি।");
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    };
-
-    loadOrders();
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  // Refresh orders
-  const handleRefresh = () => {
-    setLoading(true);
-    fetchOrders();
-  };
-
-  // Admin logout
   const handleLogout = async () => {
-    const { error: logoutError } = await supabase.auth.signOut();
+    if (loggingOut) return;
 
-    if (logoutError) {
-      setError(logoutError.message);
-      return;
-    }
-
-    navigate("/admin/login", { replace: true });
-  };
-
-  // Update order information
-  const updateOrder = async (orderId, updates) => {
-    setUpdatingId(orderId);
-    setError("");
+    setLoggingOut(true);
 
     try {
-      const { data, error: updateError } = await supabase
-        .from("orders")
-        .update(updates)
-        .eq("id", orderId)
-        .select()
-        .maybeSingle();
+      const { error } = await supabase.auth.signOut();
 
-      if (updateError) {
-        throw updateError;
-      }
+      if (error) throw error;
 
-      if (!data) {
-        throw new Error("অর্ডার Update হয়নি। Admin Permission যাচাই করুন।");
-      }
-
-      setOrders((previous) =>
-        previous.map((order) =>
-          order.id === orderId ? { ...order, ...data } : order,
-        ),
-      );
-    } catch (err) {
-      setError(err.message || "অর্ডার Update করা যায়নি।");
+      navigate("/admin/login", { replace: true });
+    } catch (error) {
+      console.error("Logout error:", error);
+      alert(error.message || "Logout করতে সমস্যা হয়েছে।");
     } finally {
-      setUpdatingId(null);
+      setLoggingOut(false);
     }
   };
 
-  const totalOrders = orders.length;
+  const closeMobileMenu = () => {
+    setMobileMenuOpen(false);
+  };
 
-  const pendingOrders = orders.filter(
-    (order) => order.order_status === "pending",
-  ).length;
+  const sidebarContent = (
+    <div className="flex h-full flex-col">
+      {/* Logo */}
+      <div className="flex h-20 items-center gap-3 border-b border-white/10 px-6">
+        <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-white">
+          <img
+            src="/images/logo.png"
+            alt="Trust Mart Logo"
+            className="h-full w-full object-contain"
+            onError={(event) => {
+              event.currentTarget.style.display = "none";
+            }}
+          />
+        </div>
 
-  const verifiedPayments = orders.filter(
-    (order) => order.payment_status === "verified",
-  ).length;
+        <div className="min-w-0 flex-1">
+          <h2 className="text-lg font-extrabold tracking-wide text-white">
+            TRUST MART
+          </h2>
+          <p className="text-xs text-green-200">Admin Dashboard</p>
+        </div>
 
-  const formatDate = (date) =>
-    new Date(date).toLocaleString("en-BD", {
-      dateStyle: "medium",
-      timeStyle: "short",
-    });
+        <button
+          type="button"
+          onClick={closeMobileMenu}
+          className="rounded-lg p-2 text-white hover:bg-white/10 md:hidden"
+          aria-label="Close menu"
+        >
+          <X size={22} />
+        </button>
+      </div>
+
+      {/* Admin Profile */}
+      <div className="mx-4 mt-5 flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-500/20 text-green-300">
+          <ShieldCheck size={21} />
+        </div>
+
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-white">Administrator</p>
+          <p className="text-xs text-green-200">Manage your store</p>
+        </div>
+
+        <span className="ml-auto h-2 w-2 rounded-full bg-green-400" />
+      </div>
+
+      {/* Navigation */}
+      <div className="flex-1 overflow-y-auto px-4 py-6">
+        <p className="mb-3 px-3 text-[11px] font-bold uppercase tracking-[2px] text-green-300/60">
+          Main Menu
+        </p>
+
+        <nav className="space-y-1.5">
+          {menuItems.map((item) => {
+            const Icon = item.icon;
+
+            if (item.disabled) {
+              return (
+                <div
+                  key={item.title}
+                  className="flex cursor-not-allowed items-center gap-3 rounded-xl px-4 py-3 text-sm text-white/35"
+                  title="Coming soon"
+                >
+                  <Icon size={19} />
+
+                  <span className="flex-1 font-medium">{item.title}</span>
+
+                  <span className="rounded-md bg-white/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-white/40">
+                    Soon
+                  </span>
+                </div>
+              );
+            }
+
+            return (
+              <NavLink
+                key={item.title}
+                to={item.path}
+                end={item.end}
+                onClick={closeMobileMenu}
+                className={({ isActive }) =>
+                  `group flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition-all duration-200 ${
+                    isActive
+                      ? "bg-green-500 font-semibold text-white shadow-lg shadow-green-950/20"
+                      : "text-green-100/75 hover:bg-white/10 hover:text-white"
+                  }`
+                }
+              >
+                <Icon size={19} />
+
+                <span className="flex-1 font-medium">{item.title}</span>
+
+                <ChevronRight
+                  size={16}
+                  className="opacity-0 transition-opacity group-hover:opacity-70"
+                />
+              </NavLink>
+            );
+          })}
+        </nav>
+      </div>
+
+      {/* Sidebar Bottom */}
+      <div className="border-t border-white/10 p-4">
+        <a
+          href="/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mb-2 flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-green-100/80 transition hover:bg-white/10 hover:text-white"
+        >
+          <Store size={19} />
+          <span className="flex-1 font-medium">Visit Website</span>
+          <ExternalLink size={15} />
+        </a>
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          disabled={loggingOut}
+          className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-red-300 transition hover:bg-red-500/10 hover:text-red-200 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <LogOut size={19} />
+          {loggingOut ? "Logging out..." : "Logout"}
+        </button>
+
+        <p className="mt-4 text-center text-[10px] text-green-200/40">
+          Trust Mart Admin Panel © {new Date().getFullYear()}
+        </p>
+      </div>
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-gray-100">
-      {/* Header */}
-      <header className="bg-green-800 text-white shadow-lg">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5">
-          <div className="flex items-center gap-3">
-            <ShieldCheck size={30} />
+      {/* Desktop Sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 bg-[#123d32] md:block">
+        {sidebarContent}
+      </aside>
 
-            <div>
-              <h1 className="text-xl font-bold">Trust Mart Admin</h1>
+      {/* Mobile Sidebar Overlay */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 md:hidden"
+          onClick={closeMobileMenu}
+          aria-hidden="true"
+        />
+      )}
 
-              <p className="text-xs text-green-100">
-                Order Management Dashboard
+      {/* Mobile Sidebar */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-[60] w-72 max-w-[85vw] bg-[#123d32] shadow-2xl transition-transform duration-300 md:hidden ${
+          mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+        aria-label="Mobile navigation"
+      >
+        {sidebarContent}
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="min-h-screen md:pl-72">
+        {/* Topbar */}
+        <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-gray-200 bg-white px-4 shadow-sm sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="rounded-xl border border-gray-200 p-2 text-gray-700 transition hover:bg-gray-100 md:hidden"
+              aria-label="Open navigation menu"
+            >
+              <Menu size={22} />
+            </button>
+
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h1 className="truncate text-lg font-bold text-gray-800 sm:text-xl">
+                  {currentPage}
+                </h1>
+              </div>
+
+              <p className="hidden text-xs text-gray-500 sm:block">
+                Welcome to your store management panel.
               </p>
             </div>
           </div>
 
-          {/* Header Actions */}
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              onClick={() => navigate("/")}
-              className="flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-green-800 transition hover:bg-green-50"
-            >
-              <Home size={17} />
-              Visit Website
-            </button>
-
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 rounded-lg bg-white/10 px-4 py-2 text-sm transition hover:bg-white/20"
-            >
-              <LogOut size={17} />
-              Logout
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-7xl px-4 py-8">
-        {/* Dashboard Title */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900">
-              Order Dashboard
-            </h2>
-
-            <p className="mt-1 text-sm text-gray-500">
-              তোমার সব Customer Order এখানে দেখতে পারবে।
-            </p>
-          </div>
-
-          <button
-            onClick={handleRefresh}
-            disabled={loading}
-            className="flex items-center gap-2 rounded-lg bg-green-700 px-4 py-2 text-sm font-medium text-white hover:bg-green-800 disabled:opacity-60"
-          >
-            <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
-            Refresh
-          </button>
-        </div>
-
-        {/* Error Message */}
-        {error && (
-          <div className="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-            {error}
-          </div>
-        )}
-
-        {/* Statistics */}
-        <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-xl bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-gray-500">Total Orders</p>
-              <ShoppingBag className="text-blue-600" />
+          <div className="flex items-center gap-3">
+            <div className="hidden text-right sm:block">
+              <p className="text-sm font-semibold text-gray-800">Trust Mart</p>
+              <p className="text-xs text-gray-500">Store Administrator</p>
             </div>
 
-            <p className="mt-3 text-3xl font-bold text-gray-900">
-              {totalOrders}
-            </p>
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#123d32] text-sm font-bold text-white">
+              TM
+            </div>
           </div>
+        </header>
 
-          <div className="rounded-xl bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-gray-500">Pending Orders</p>
-              <Clock className="text-orange-500" />
-            </div>
-
-            <p className="mt-3 text-3xl font-bold text-gray-900">
-              {pendingOrders}
-            </p>
-          </div>
-
-          <div className="rounded-xl bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-gray-500">Verified Payments</p>
-              <CheckCircle className="text-green-600" />
-            </div>
-
-            <p className="mt-3 text-3xl font-bold text-gray-900">
-              {verifiedPayments}
-            </p>
-          </div>
-        </div>
-
-        {/* Orders Table */}
-        <div className="overflow-hidden rounded-xl bg-white shadow-sm">
-          <div className="border-b border-gray-200 px-5 py-4">
-            <h3 className="font-bold text-gray-900">All Orders</h3>
-          </div>
-
-          {loading ? (
-            <div className="flex items-center justify-center gap-2 py-16 text-gray-500">
-              <LoaderCircle className="animate-spin" />
-              Loading orders...
-            </div>
-          ) : orders.length === 0 ? (
-            <div className="py-16 text-center text-gray-500">
-              <ShoppingBag className="mx-auto mb-3" size={36} />
-              এখনো কোনো Order পাওয়া যায়নি।
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[900px] text-left text-sm">
-                <thead className="bg-gray-50 text-gray-600">
-                  <tr>
-                    <th className="px-5 py-4">Order</th>
-                    <th className="px-5 py-4">Customer</th>
-                    <th className="px-5 py-4">Amount</th>
-                    <th className="px-5 py-4">Payment</th>
-                    <th className="px-5 py-4">Transaction ID</th>
-                    <th className="px-5 py-4">Order Status</th>
-                    <th className="px-5 py-4">Actions</th>
-                  </tr>
-                </thead>
-
-                <tbody className="divide-y divide-gray-100">
-                  {orders.map((order) => (
-                    <tr key={order.id} className="align-top">
-                      <td className="px-5 py-4">
-                        <p className="font-bold text-gray-900">
-                          #{order.order_number}
-                        </p>
-
-                        <p className="mt-1 text-xs text-gray-500">
-                          {formatDate(order.created_at)}
-                        </p>
-                      </td>
-
-                      <td className="px-5 py-4">
-                        <p className="font-medium text-gray-900">
-                          {order.customer_name}
-                        </p>
-
-                        <p className="text-gray-500">{order.phone}</p>
-
-                        <p className="mt-1 text-xs text-gray-500">
-                          {order.district}, {order.upazila}
-                        </p>
-                      </td>
-
-                      <td className="px-5 py-4 font-semibold text-gray-900">
-                        ৳{Number(order.total_amount).toLocaleString("en-BD")}
-                      </td>
-
-                      <td className="px-5 py-4">
-                        <p className="font-medium">
-                          {order.payment_method?.toUpperCase()}
-                        </p>
-
-                        <p className="mt-1 text-xs text-gray-500">
-                          {PAYMENT_LABELS[order.payment_status] ||
-                            order.payment_status}
-                        </p>
-                      </td>
-
-                      <td className="px-5 py-4">
-                        <p className="max-w-36 break-all text-gray-700">
-                          {order.transaction_id || "Not provided"}
-                        </p>
-                      </td>
-
-                      <td className="px-5 py-4">
-                        <select
-                          value={order.order_status}
-                          disabled={updatingId === order.id}
-                          onChange={(e) =>
-                            updateOrder(order.id, {
-                              order_status: e.target.value,
-                            })
-                          }
-                          className="rounded-lg border border-gray-300 bg-white px-2 py-2 text-xs outline-none focus:border-green-600"
-                        >
-                          {ORDER_STATUSES.map((status) => (
-                            <option key={status} value={status}>
-                              {STATUS_LABELS[status]}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-
-                      <td className="px-5 py-4">
-                        <div className="flex min-w-36 flex-col gap-2">
-                          <button
-                            disabled={
-                              updatingId === order.id ||
-                              order.payment_status === "verified"
-                            }
-                            onClick={() =>
-                              updateOrder(order.id, {
-                                payment_status: "verified",
-                                order_status: "confirmed",
-                              })
-                            }
-                            className="flex items-center justify-center gap-1 rounded-lg bg-green-700 px-3 py-2 text-xs font-medium text-white hover:bg-green-800 disabled:opacity-40"
-                          >
-                            <CheckCircle size={14} />
-                            Verify Payment
-                          </button>
-
-                          <button
-                            disabled={
-                              updatingId === order.id ||
-                              order.payment_status === "rejected"
-                            }
-                            onClick={() =>
-                              updateOrder(order.id, {
-                                payment_status: "rejected",
-                                order_status: "cancelled",
-                              })
-                            }
-                            className="flex items-center justify-center gap-1 rounded-lg bg-red-600 px-3 py-2 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-40"
-                          >
-                            <XCircle size={14} />
-                            Reject Payment
-                          </button>
-
-                          {updatingId === order.id && (
-                            <span className="text-center text-xs text-gray-500">
-                              Updating...
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      </main>
+        {/* Page Content */}
+        <main className="min-h-[calc(100vh-80px)] p-4 sm:p-6 lg:p-8">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 };

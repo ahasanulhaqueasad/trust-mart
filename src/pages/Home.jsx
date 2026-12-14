@@ -21,19 +21,17 @@ const Home = () => {
         path="/"
       />
 
-      <main>
-        <Hero />
-        <ProductBenefits />
-        <About />
-        <FeaturedProducts />
-        <WhyChooseUs />
-        <ProductSource />
-        <QualityAssurance />
-        <CarefulPackaging />
-        <Testimonials />
-        <ContactCTA />
-        <Newsletter />
-      </main>
+      <Hero />
+      <ProductBenefits />
+      <About />
+      <FeaturedProducts />
+      <WhyChooseUs />
+      <ProductSource />
+      <QualityAssurance />
+      <CarefulPackaging />
+      <Testimonials />
+      <ContactCTA />
+      <Newsletter />
     </>
   );
 };

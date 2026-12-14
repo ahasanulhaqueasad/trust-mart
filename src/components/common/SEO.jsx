@@ -7,7 +7,9 @@ const SEO = ({
   description = "Trust Mart — Pure Trust, Better Life. বিশ্বস্ততা ও মানসম্মত পণ্যের সমন্বয়ে আপনার নির্ভরযোগ্য শপিং ঠিকানা।",
   path = "/",
 }) => {
-  const canonicalUrl = `${SITE_URL}${path}`;
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+
+  const canonicalUrl = `${SITE_URL}${normalizedPath}`;
   const imageUrl = `${SITE_URL}/images/hero-bg.png`;
 
   return (

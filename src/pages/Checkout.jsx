@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -16,7 +16,124 @@ import SEO from "../components/common/SEO";
 import { useCart } from "../context/useCart";
 
 const PAYMENT_NUMBER = "01838041204";
-const DELIVERY_FEE = 0;
+
+// Delivery charge is calculated from the selected district.
+// Origin: Satkhira, Khulna, Bangladesh.
+const DISTRICTS = [
+  { name: "বরগুনা", division: "বরিশাল" },
+  { name: "বরিশাল", division: "বরিশাল" },
+  { name: "ভোলা", division: "বরিশাল" },
+  { name: "ঝালকাঠি", division: "বরিশাল" },
+  { name: "পটুয়াখালী", division: "বরিশাল" },
+  { name: "পিরোজপুর", division: "বরিশাল" },
+
+  { name: "বান্দরবান", division: "চট্টগ্রাম" },
+  { name: "ব্রাহ্মণবাড়িয়া", division: "চট্টগ্রাম" },
+  { name: "চাঁদপুর", division: "চট্টগ্রাম" },
+  { name: "চট্টগ্রাম", division: "চট্টগ্রাম" },
+  { name: "কুমিল্লা", division: "চট্টগ্রাম" },
+  { name: "কক্সবাজার", division: "চট্টগ্রাম" },
+  { name: "ফেনী", division: "চট্টগ্রাম" },
+  { name: "খাগড়াছড়ি", division: "চট্টগ্রাম" },
+  { name: "লক্ষ্মীপুর", division: "চট্টগ্রাম" },
+  { name: "নোয়াখালী", division: "চট্টগ্রাম" },
+  { name: "রাঙ্গামাটি", division: "চট্টগ্রাম" },
+
+  { name: "ঢাকা", division: "ঢাকা" },
+  { name: "ফরিদপুর", division: "ঢাকা" },
+  { name: "গাজীপুর", division: "ঢাকা" },
+  { name: "গোপালগঞ্জ", division: "ঢাকা" },
+  { name: "কিশোরগঞ্জ", division: "ঢাকা" },
+  { name: "মাদারীপুর", division: "ঢাকা" },
+  { name: "মানিকগঞ্জ", division: "ঢাকা" },
+  { name: "মুন্সিগঞ্জ", division: "ঢাকা" },
+  { name: "নারায়ণগঞ্জ", division: "ঢাকা" },
+  { name: "নরসিংদী", division: "ঢাকা" },
+  { name: "রাজবাড়ী", division: "ঢাকা" },
+  { name: "শরীয়তপুর", division: "ঢাকা" },
+  { name: "টাঙ্গাইল", division: "ঢাকা" },
+
+  { name: "বাগেরহাট", division: "খুলনা" },
+  { name: "চুয়াডাঙ্গা", division: "খুলনা" },
+  { name: "যশোর", division: "খুলনা" },
+  { name: "ঝিনাইদহ", division: "খুলনা" },
+  { name: "খুলনা", division: "খুলনা" },
+  { name: "কুষ্টিয়া", division: "খুলনা" },
+  { name: "মাগুরা", division: "খুলনা" },
+  { name: "মেহেরপুর", division: "খুলনা" },
+  { name: "নড়াইল", division: "খুলনা" },
+  { name: "সাতক্ষীরা", division: "খুলনা" },
+
+  { name: "জামালপুর", division: "ময়মনসিংহ" },
+  { name: "ময়মনসিংহ", division: "ময়মনসিংহ" },
+  { name: "নেত্রকোণা", division: "ময়মনসিংহ" },
+  { name: "শেরপুর", division: "ময়মনসিংহ" },
+
+  { name: "বগুড়া", division: "রাজশাহী" },
+  { name: "জয়পুরহাট", division: "রাজশাহী" },
+  { name: "নওগাঁ", division: "রাজশাহী" },
+  { name: "নাটোর", division: "রাজশাহী" },
+  { name: "চাঁপাইনবাবগঞ্জ", division: "রাজশাহী" },
+  { name: "পাবনা", division: "রাজশাহী" },
+  { name: "রাজশাহী", division: "রাজশাহী" },
+  { name: "সিরাজগঞ্জ", division: "রাজশাহী" },
+
+  { name: "দিনাজপুর", division: "রংপুর" },
+  { name: "গাইবান্ধা", division: "রংপুর" },
+  { name: "কুড়িগ্রাম", division: "রংপুর" },
+  { name: "লালমনিরহাট", division: "রংপুর" },
+  { name: "নীলফামারী", division: "রংপুর" },
+  { name: "পঞ্চগড়", division: "রংপুর" },
+  { name: "রংপুর", division: "রংপুর" },
+  { name: "ঠাকুরগাঁও", division: "রংপুর" },
+
+  { name: "হবিগঞ্জ", division: "সিলেট" },
+  { name: "মৌলভীবাজার", division: "সিলেট" },
+  { name: "সুনামগঞ্জ", division: "সিলেট" },
+  { name: "সিলেট", division: "সিলেট" },
+];
+
+const getDeliveryFee = (district) => {
+  if (!district) return 0;
+
+  if (district === "সাতক্ষীরা") {
+    return 60;
+  }
+
+  const selectedDistrict = DISTRICTS.find((item) => item.name === district);
+
+  if (selectedDistrict?.division === "খুলনা") {
+    return 80;
+  }
+
+  return 120;
+};
+
+const formatPrice = (price) => {
+  const amount = Number(price);
+
+  return `৳${(Number.isFinite(amount) ? amount : 0).toLocaleString("en-BD")}`;
+};
+
+const getQuantity = (item) => {
+  const quantity = Number(item.quantity);
+
+  return Number.isInteger(quantity) && quantity > 0 ? quantity : 1;
+};
+
+const getMinimumQuantity = (item) => {
+  if (!item.isWholesale) return 1;
+
+  const minimum = Number(item.minOrder);
+
+  return Number.isInteger(minimum) && minimum > 0 ? minimum : 1;
+};
+
+const getItemTotal = (item) => {
+  const price = Number(item.price);
+
+  return (Number.isFinite(price) ? price : 0) * getQuantity(item);
+};
 
 const Checkout = () => {
   const { cartItems, cartTotal, clearCart } = useCart();
@@ -36,7 +153,19 @@ const Checkout = () => {
   const [successOrder, setSuccessOrder] = useState(null);
   const [copied, setCopied] = useState(false);
 
-  const totalAmount = cartTotal + DELIVERY_FEE;
+  const copyTimerRef = useRef(null);
+  const submitLockRef = useRef(false);
+
+  const deliveryFee = getDeliveryFee(formData.district);
+  const totalAmount = Number(cartTotal || 0) + deliveryFee;
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -49,16 +178,33 @@ const Checkout = () => {
 
   const copyPaymentNumber = async () => {
     try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error("Clipboard unavailable");
+      }
+
       await navigator.clipboard.writeText(PAYMENT_NUMBER);
+
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setFormMessage("");
+
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+
+      copyTimerRef.current = setTimeout(() => {
+        setCopied(false);
+        copyTimerRef.current = null;
+      }, 2000);
     } catch {
-      setFormMessage("নম্বর কপি করা যায়নি। নিজে কপি করুন।");
+      setFormMessage("নম্বর কপি করা যায়নি। অনুগ্রহ করে নিজে কপি করুন।");
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (submitLockRef.current) return;
+
     setFormMessage("");
 
     if (cartItems.length === 0) {
@@ -66,24 +212,76 @@ const Checkout = () => {
       return;
     }
 
-    if (!/^01[3-9]\d{8}$/.test(formData.phone.trim())) {
-      setFormMessage("সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।");
+    for (const item of cartItems) {
+      const quantity = getQuantity(item);
+      const minimumQuantity = getMinimumQuantity(item);
+
+      if (quantity < minimumQuantity) {
+        setFormMessage(
+          `${item.name}: সর্বনিম্ন ${minimumQuantity} ${item.unit || "টি"} অর্ডার করতে হবে।`,
+        );
+        return;
+      }
+
+      if (item.id == null || item.id === "") {
+        setFormMessage("কার্টে একটি পণ্যের ID পাওয়া যায়নি।");
+        return;
+      }
+
+      if (item.isWholesale && !item.originalProductId) {
+        setFormMessage(
+          `${item.name}: পাইকারি পণ্যের মূল Product ID পাওয়া যায়নি।`,
+        );
+        return;
+      }
+    }
+
+    const customerName = formData.customerName.trim();
+    const phone = formData.phone.trim();
+    const district = formData.district.trim();
+    const upazila = formData.upazila.trim();
+    const address = formData.address.trim();
+    const transactionId = formData.transactionId.trim();
+
+    if (customerName.length < 2) {
+      setFormMessage("অনুগ্রহ করে আপনার সম্পূর্ণ নাম লিখুন।");
       return;
     }
 
-    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-    const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+    if (!/^01[3-9]\d{8}$/.test(phone)) {
+      setFormMessage("সঠিক ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন।");
+      return;
+    }
+
+    if (!district || !upazila || address.length < 5) {
+      setFormMessage("অনুগ্রহ করে সম্পূর্ণ ডেলিভারি ঠিকানা লিখুন।");
+      return;
+    }
+
+    if (!["bkash", "nagad"].includes(formData.paymentMethod)) {
+      setFormMessage("অনুগ্রহ করে একটি সঠিক পেমেন্ট মাধ্যম নির্বাচন করুন।");
+      return;
+    }
+
+    if (transactionId.length < 5 || transactionId.length > 30) {
+      setFormMessage("সঠিক Transaction ID লিখুন।");
+      return;
+    }
+
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
+    const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim();
 
     if (!supabaseUrl || !supabaseKey) {
       setFormMessage("সার্ভার কনফিগারেশন পাওয়া যায়নি।");
       return;
     }
 
+    submitLockRef.current = true;
     setIsSubmitting(true);
 
     try {
       const response = await fetch(
-        `${supabaseUrl}/functions/v1/rapid-processor`,
+        `${supabaseUrl.replace(/\/+$/, "")}/functions/v1/rapid-processor`,
         {
           method: "POST",
           headers: {
@@ -92,31 +290,37 @@ const Checkout = () => {
             Authorization: `Bearer ${supabaseKey}`,
           },
           body: JSON.stringify({
-            customerName: formData.customerName,
-            phone: formData.phone,
-            district: formData.district,
-            upazila: formData.upazila,
-            address: formData.address,
+            customerName,
+            phone,
+            district,
+            upazila,
+            address,
             paymentMethod: formData.paymentMethod,
-            transactionId: formData.transactionId,
+            transactionId,
+
             items: cartItems.map((item) => ({
-              id: item.id,
-              quantity: item.quantity,
+              id: item.isWholesale ? item.originalProductId : item.id,
+              quantity: getQuantity(item),
+              orderType: item.isWholesale ? "wholesale" : "retail",
             })),
           }),
         },
       );
 
-      const result = await response.json();
+      const result = await response.json().catch(() => null);
 
       if (!response.ok) {
         throw new Error(
-          result.error || "অর্ডার জমা দেওয়া যায়নি। আবার চেষ্টা করুন।",
+          result?.message ||
+            result?.error ||
+            "অর্ডার জমা দেওয়া যায়নি। আবার চেষ্টা করুন।",
         );
       }
 
-      if (!result.success || !result.order?.orderNumber) {
-        throw new Error("সার্ভার থেকে সঠিক অর্ডার তথ্য পাওয়া যায়নি।");
+      if (!result?.success || !result?.order?.orderNumber) {
+        throw new Error(
+          result?.message || "সার্ভার থেকে সঠিক অর্ডার তথ্য পাওয়া যায়নি।",
+        );
       }
 
       setSuccessOrder(result.order);
@@ -126,6 +330,7 @@ const Checkout = () => {
         error.message || "সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
       );
     } finally {
+      submitLockRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -134,7 +339,7 @@ const Checkout = () => {
     <>
       <SEO
         title="Checkout | Trust Mart"
-        description="Trust Mart থেকে আপনার পছন্দের পণ্য অর্ডার করুন।"
+        description="Trust Mart থেকে আপনার পছন্দের খুচরা ও পাইকারি পণ্য অর্ডার করুন।"
         path="/checkout"
       />
 
@@ -142,7 +347,11 @@ const Checkout = () => {
         <div className="container mx-auto max-w-6xl px-4 lg:px-8">
           {successOrder ? (
             <div className="mx-auto max-w-xl rounded-3xl bg-white p-8 text-center shadow-sm md:p-12">
-              <CheckCircle size={64} className="mx-auto mb-5 text-green-600" />
+              <CheckCircle
+                size={64}
+                className="mx-auto mb-5 text-green-600"
+                aria-hidden="true"
+              />
 
               <h1 className="mb-3 text-2xl font-bold text-[#173f2b] md:text-3xl">
                 অর্ডার সফলভাবে জমা হয়েছে!
@@ -163,7 +372,7 @@ const Checkout = () => {
                 <p className="mt-4 text-sm text-gray-600">মোট অর্ডার মূল্য</p>
 
                 <p className="text-xl font-bold text-[#1d5638]">
-                  ৳{Number(successOrder.totalAmount).toLocaleString("en-IN")}
+                  {formatPrice(successOrder.totalAmount)}
                 </p>
 
                 <p className="mt-3 text-sm font-medium text-orange-600">
@@ -175,13 +384,17 @@ const Checkout = () => {
                 to="/products"
                 className="inline-flex items-center gap-2 rounded-xl bg-[#1d5638] px-6 py-3 font-semibold text-white transition hover:bg-[#173f2b]"
               >
-                <ShoppingBag size={18} />
+                <ShoppingBag size={18} aria-hidden="true" />
                 আরও পণ্য দেখুন
               </Link>
             </div>
           ) : cartItems.length === 0 ? (
             <div className="mx-auto max-w-xl rounded-3xl bg-white p-10 text-center shadow-sm">
-              <ShoppingBag size={56} className="mx-auto mb-5 text-gray-400" />
+              <ShoppingBag
+                size={56}
+                className="mx-auto mb-5 text-gray-400"
+                aria-hidden="true"
+              />
 
               <h1 className="mb-3 text-2xl font-bold text-[#173f2b]">
                 আপনার কার্ট খালি
@@ -191,13 +404,23 @@ const Checkout = () => {
                 অর্ডার করার জন্য প্রথমে কার্টে পণ্য যোগ করুন।
               </p>
 
-              <Link
-                to="/products"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#1d5638] px-6 py-3 font-semibold text-white hover:bg-[#173f2b]"
-              >
-                <ShoppingBag size={18} />
-                পণ্য দেখুন
-              </Link>
+              <div className="flex flex-wrap justify-center gap-3">
+                <Link
+                  to="/products"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#1d5638] px-6 py-3 font-semibold text-white hover:bg-[#173f2b]"
+                >
+                  <ShoppingBag size={18} aria-hidden="true" />
+                  খুচরা পণ্য
+                </Link>
+
+                <Link
+                  to="/paikari"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#1d5638] px-6 py-3 font-semibold text-[#1d5638] hover:bg-[#1d5638] hover:text-white"
+                >
+                  <Package size={18} aria-hidden="true" />
+                  পাইকারি পণ্য
+                </Link>
+              </div>
             </div>
           ) : (
             <>
@@ -206,7 +429,7 @@ const Checkout = () => {
                   to="/cart"
                   className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-[#1d5638] hover:underline"
                 >
-                  <ArrowLeft size={17} />
+                  <ArrowLeft size={17} aria-hidden="true" />
                   কার্টে ফিরে যান
                 </Link>
 
@@ -227,7 +450,7 @@ const Checkout = () => {
                   {/* Customer Information */}
                   <div className="rounded-2xl bg-white p-6 shadow-sm md:p-8">
                     <div className="mb-6 flex items-center gap-3">
-                      <User className="text-[#1d5638]" />
+                      <User className="text-[#1d5638]" aria-hidden="true" />
 
                       <h2 className="text-xl font-bold text-[#173f2b]">
                         কাস্টমারের তথ্য
@@ -236,11 +459,15 @@ const Checkout = () => {
 
                     <div className="space-y-5">
                       <div>
-                        <label className="mb-2 block text-sm font-semibold text-gray-700">
+                        <label
+                          htmlFor="customerName"
+                          className="mb-2 block text-sm font-semibold text-gray-700"
+                        >
                           আপনার নাম *
                         </label>
 
                         <input
+                          id="customerName"
                           type="text"
                           name="customerName"
                           value={formData.customerName}
@@ -248,17 +475,22 @@ const Checkout = () => {
                           placeholder="আপনার সম্পূর্ণ নাম"
                           minLength={2}
                           maxLength={100}
+                          autoComplete="name"
                           required
-                          className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#1d5638]"
+                          className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#1d5638] focus:ring-2 focus:ring-[#1d5638]/10"
                         />
                       </div>
 
                       <div>
-                        <label className="mb-2 block text-sm font-semibold text-gray-700">
+                        <label
+                          htmlFor="phone"
+                          className="mb-2 block text-sm font-semibold text-gray-700"
+                        >
                           মোবাইল নম্বর *
                         </label>
 
                         <input
+                          id="phone"
                           type="tel"
                           name="phone"
                           value={formData.phone}
@@ -266,8 +498,10 @@ const Checkout = () => {
                           placeholder="01XXXXXXXXX"
                           pattern="01[3-9][0-9]{8}"
                           maxLength={11}
+                          autoComplete="tel"
+                          inputMode="numeric"
                           required
-                          className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#1d5638]"
+                          className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#1d5638] focus:ring-2 focus:ring-[#1d5638]/10"
                         />
                       </div>
                     </div>
@@ -276,7 +510,7 @@ const Checkout = () => {
                   {/* Delivery Information */}
                   <div className="rounded-2xl bg-white p-6 shadow-sm md:p-8">
                     <div className="mb-6 flex items-center gap-3">
-                      <MapPin className="text-[#1d5638]" />
+                      <MapPin className="text-[#1d5638]" aria-hidden="true" />
 
                       <h2 className="text-xl font-bold text-[#173f2b]">
                         ডেলিভারি ঠিকানা
@@ -285,51 +519,72 @@ const Checkout = () => {
 
                     <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                       <div>
-                        <label className="mb-2 block text-sm font-semibold text-gray-700">
+                        <label
+                          htmlFor="district"
+                          className="mb-2 block text-sm font-semibold text-gray-700"
+                        >
                           জেলা *
                         </label>
 
-                        <input
-                          type="text"
+                        <select
+                          id="district"
                           name="district"
                           value={formData.district}
                           onChange={handleChange}
-                          placeholder="আপনার জেলা"
+                          autoComplete="address-level1"
                           required
-                          className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#1d5638]"
-                        />
+                          className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#1d5638] focus:ring-2 focus:ring-[#1d5638]/10"
+                        >
+                          <option value="">জেলা নির্বাচন করুন</option>
+
+                          {DISTRICTS.map((district) => (
+                            <option key={district.name} value={district.name}>
+                              {district.name} জেলা ({district.division} বিভাগ)
+                            </option>
+                          ))}
+                        </select>
                       </div>
 
                       <div>
-                        <label className="mb-2 block text-sm font-semibold text-gray-700">
+                        <label
+                          htmlFor="upazila"
+                          className="mb-2 block text-sm font-semibold text-gray-700"
+                        >
                           উপজেলা / থানা *
                         </label>
 
                         <input
+                          id="upazila"
                           type="text"
                           name="upazila"
                           value={formData.upazila}
                           onChange={handleChange}
                           placeholder="আপনার উপজেলা"
                           required
-                          className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#1d5638]"
+                          className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#1d5638] focus:ring-2 focus:ring-[#1d5638]/10"
                         />
                       </div>
 
                       <div className="md:col-span-2">
-                        <label className="mb-2 block text-sm font-semibold text-gray-700">
+                        <label
+                          htmlFor="address"
+                          className="mb-2 block text-sm font-semibold text-gray-700"
+                        >
                           সম্পূর্ণ ঠিকানা *
                         </label>
 
                         <textarea
+                          id="address"
                           name="address"
                           value={formData.address}
                           onChange={handleChange}
                           placeholder="বাসা/গ্রাম, রাস্তা, এলাকার নাম লিখুন"
                           minLength={5}
+                          maxLength={500}
+                          autoComplete="street-address"
                           required
                           rows={4}
-                          className="w-full resize-none rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#1d5638]"
+                          className="w-full resize-none rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#1d5638] focus:ring-2 focus:ring-[#1d5638]/10"
                         />
                       </div>
                     </div>
@@ -338,7 +593,10 @@ const Checkout = () => {
                   {/* Payment Information */}
                   <div className="rounded-2xl bg-white p-6 shadow-sm md:p-8">
                     <div className="mb-6 flex items-center gap-3">
-                      <CreditCard className="text-[#1d5638]" />
+                      <CreditCard
+                        className="text-[#1d5638]"
+                        aria-hidden="true"
+                      />
 
                       <h2 className="text-xl font-bold text-[#173f2b]">
                         পেমেন্ট তথ্য
@@ -412,7 +670,7 @@ const Checkout = () => {
                           onClick={copyPaymentNumber}
                           className="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-[#1d5638] shadow-sm hover:bg-gray-50"
                         >
-                          <Copy size={16} />
+                          <Copy size={16} aria-hidden="true" />
                           {copied ? "কপি হয়েছে" : "Copy"}
                         </button>
                       </div>
@@ -427,11 +685,15 @@ const Checkout = () => {
                     </div>
 
                     <div>
-                      <label className="mb-2 block text-sm font-semibold text-gray-700">
+                      <label
+                        htmlFor="transactionId"
+                        className="mb-2 block text-sm font-semibold text-gray-700"
+                      >
                         Transaction ID *
                       </label>
 
                       <input
+                        id="transactionId"
                         type="text"
                         name="transactionId"
                         value={formData.transactionId}
@@ -440,7 +702,7 @@ const Checkout = () => {
                         minLength={5}
                         maxLength={30}
                         required
-                        className="w-full rounded-xl border border-gray-200 px-4 py-3 uppercase outline-none focus:border-[#1d5638]"
+                        className="w-full rounded-xl border border-gray-200 px-4 py-3 uppercase outline-none focus:border-[#1d5638] focus:ring-2 focus:ring-[#1d5638]/10"
                       />
                     </div>
                   </div>
@@ -458,7 +720,7 @@ const Checkout = () => {
                 {/* Order Summary */}
                 <div className="h-fit rounded-2xl bg-white p-6 shadow-sm lg:sticky lg:top-24">
                   <div className="mb-6 flex items-center gap-3">
-                    <Package className="text-[#1d5638]" />
+                    <Package className="text-[#1d5638]" aria-hidden="true" />
 
                     <h2 className="text-xl font-bold text-[#173f2b]">
                       অর্ডার সারাংশ
@@ -466,58 +728,82 @@ const Checkout = () => {
                   </div>
 
                   <div className="mb-5 space-y-4">
-                    {cartItems.map((item) => (
-                      <div
-                        key={item.id}
-                        className="flex items-center justify-between gap-3"
-                      >
-                        <div className="flex min-w-0 items-center gap-3">
-                          <img
-                            src={item.image}
-                            alt={item.name}
-                            className="h-14 w-14 rounded-lg object-cover"
-                          />
+                    {cartItems.map((item) => {
+                      const quantity = getQuantity(item);
+                      const itemTotal = getItemTotal(item);
 
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-gray-800">
-                              {item.name}
-                            </p>
+                      return (
+                        <div
+                          key={item.id}
+                          className="flex items-center justify-between gap-3"
+                        >
+                          <div className="flex min-w-0 items-center gap-3">
+                            {item.image ? (
+                              <img
+                                src={item.image}
+                                alt={item.name || "পণ্যের ছবি"}
+                                loading="lazy"
+                                decoding="async"
+                                className="h-14 w-14 rounded-lg object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-gray-100">
+                                <Package
+                                  size={22}
+                                  className="text-gray-400"
+                                  aria-hidden="true"
+                                />
+                              </div>
+                            )}
 
-                            <p className="text-xs text-gray-500">
-                              ৳{Number(item.price).toLocaleString("en-IN")} ×{" "}
-                              {item.quantity}
-                            </p>
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-semibold text-gray-800">
+                                {item.name}
+                              </p>
+
+                              <p className="text-xs text-gray-500">
+                                {formatPrice(item.price)} × {quantity}
+                              </p>
+
+                              {item.isWholesale && (
+                                <span className="text-xs font-semibold text-orange-600">
+                                  পাইকারি
+                                </span>
+                              )}
+                            </div>
                           </div>
-                        </div>
 
-                        <p className="shrink-0 text-sm font-bold text-[#173f2b]">
-                          ৳
-                          {(Number(item.price) * item.quantity).toLocaleString(
-                            "en-IN",
-                          )}
-                        </p>
-                      </div>
-                    ))}
+                          <p className="shrink-0 text-sm font-bold text-[#173f2b]">
+                            {formatPrice(itemTotal)}
+                          </p>
+                        </div>
+                      );
+                    })}
                   </div>
 
                   <div className="space-y-3 border-t border-gray-100 pt-5">
                     <div className="flex justify-between text-sm text-gray-600">
                       <span>Subtotal</span>
-                      <span>৳{cartTotal.toLocaleString("en-IN")}</span>
+                      <span>{formatPrice(cartTotal)}</span>
                     </div>
 
                     <div className="flex justify-between text-sm text-gray-600">
                       <span>Delivery Charge</span>
-                      <span>৳{DELIVERY_FEE}</span>
+                      <span>
+                        {formData.district
+                          ? formatPrice(deliveryFee)
+                          : "জেলা নির্বাচন করুন"}
+                      </span>
                     </div>
 
                     <p className="text-xs leading-5 text-gray-500">
-                      ডেলিভারি চার্জ ঠিকানা অনুযায়ী পরে নিশ্চিত করা হবে।
+                      সাতক্ষীরা: ৳৬০, খুলনা বিভাগের অন্য জেলা: ৳৮০, অন্যান্য
+                      বিভাগ: ৳১২০।
                     </p>
 
                     <div className="flex justify-between border-t border-gray-100 pt-4 text-lg font-bold text-[#173f2b]">
                       <span>সর্বমোট</span>
-                      <span>৳{totalAmount.toLocaleString("en-IN")}</span>
+                      <span>{formatPrice(totalAmount)}</span>
                     </div>
                   </div>
 
@@ -528,12 +814,16 @@ const Checkout = () => {
                   >
                     {isSubmitting ? (
                       <>
-                        <LoaderCircle size={20} className="animate-spin" />
+                        <LoaderCircle
+                          size={20}
+                          className="animate-spin"
+                          aria-hidden="true"
+                        />
                         অর্ডার জমা হচ্ছে...
                       </>
                     ) : (
                       <>
-                        <ShoppingBag size={20} />
+                        <ShoppingBag size={20} aria-hidden="true" />
                         অর্ডার কনফার্ম করুন
                       </>
                     )}

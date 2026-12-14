@@ -1,0 +1,645 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Plus,
+  Search,
+  Pencil,
+  Trash2,
+  X,
+  Tags,
+  Package,
+  RefreshCw,
+  LoaderCircle,
+  CheckCircle,
+  AlertCircle,
+  FolderOpen,
+} from "lucide-react";
+
+import { supabase } from "../lib/supabase";
+
+const emptyForm = {
+  name: "",
+  slug: "",
+  description: "",
+  image: "",
+  is_active: true,
+};
+
+const createSlug = (value) =>
+  value
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-")
+    .replace(/[^\w\u0980-\u09FF-]/g, "")
+    .replace(/-+/g, "-");
+
+const AdminCategories = () => {
+  const [categories, setCategories] = useState([]);
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingCategory, setEditingCategory] = useState(null);
+  const [form, setForm] = useState(emptyForm);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  const loadCategories = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const [
+        { data: categoryData, error: categoryError },
+        { data: productData, error: productError },
+      ] = await Promise.all([
+        supabase
+          .from("categories")
+          .select("*")
+          .order("created_at", { ascending: false }),
+        supabase.from("products").select("id, category_slug"),
+      ]);
+
+      if (categoryError) throw categoryError;
+      if (productError) throw productError;
+
+      const counts = {};
+
+      (productData || []).forEach((product) => {
+        const slug = product.category_slug;
+        if (slug) {
+          counts[slug] = (counts[slug] || 0) + 1;
+        }
+      });
+
+      const formattedCategories = (categoryData || []).map((category) => ({
+        ...category,
+        productCount: counts[category.slug] || 0,
+      }));
+
+      setCategories(formattedCategories);
+    } catch (err) {
+      setError(err.message || "ক্যাটাগরি লোড করা যায়নি।");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    Promise.resolve().then(() => {
+      if (active) loadCategories();
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [loadCategories]);
+
+  const filteredCategories = useMemo(() => {
+    const keyword = search.trim().toLowerCase();
+
+    if (!keyword) return categories;
+
+    return categories.filter(
+      (category) =>
+        category.name?.toLowerCase().includes(keyword) ||
+        category.slug?.toLowerCase().includes(keyword),
+    );
+  }, [categories, search]);
+
+  const activeCount = categories.filter(
+    (category) => category.is_active,
+  ).length;
+
+  const totalProducts = categories.reduce(
+    (total, category) => total + category.productCount,
+    0,
+  );
+
+  const openAddModal = () => {
+    setEditingCategory(null);
+    setForm(emptyForm);
+    setMessage("");
+    setError("");
+    setModalOpen(true);
+  };
+
+  const openEditModal = (category) => {
+    setEditingCategory(category);
+    setForm({
+      name: category.name || "",
+      slug: category.slug || "",
+      description: category.description || "",
+      image: category.image || "",
+      is_active: category.is_active ?? true,
+    });
+    setMessage("");
+    setError("");
+    setModalOpen(true);
+  };
+
+  const closeModal = () => {
+    if (saving) return;
+
+    setModalOpen(false);
+    setEditingCategory(null);
+    setForm(emptyForm);
+    setError("");
+  };
+
+  const handleNameChange = (value) => {
+    setForm((previous) => ({
+      ...previous,
+      name: value,
+      slug: editingCategory ? previous.slug : createSlug(value),
+    }));
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    setError("");
+    setMessage("");
+
+    const name = form.name.trim();
+    const slug = createSlug(form.slug);
+
+    if (!name || !slug) {
+      setError("ক্যাটাগরির নাম ও Slug দিতে হবে।");
+      return;
+    }
+
+    setSaving(true);
+
+    try {
+      const payload = {
+        name,
+        slug,
+        description: form.description.trim() || null,
+        image: form.image.trim() || null,
+        is_active: form.is_active,
+        updated_at: new Date().toISOString(),
+      };
+
+      if (editingCategory) {
+        const oldSlug = editingCategory.slug;
+
+        if (oldSlug !== slug) {
+          const { error: productUpdateError } = await supabase
+            .from("products")
+            .update({
+              category: name,
+              category_slug: slug,
+            })
+            .eq("category_slug", oldSlug);
+
+          if (productUpdateError) throw productUpdateError;
+        } else {
+          const { error: productNameError } = await supabase
+            .from("products")
+            .update({ category: name })
+            .eq("category_slug", oldSlug);
+
+          if (productNameError) throw productNameError;
+        }
+
+        const { error: updateError } = await supabase
+          .from("categories")
+          .update(payload)
+          .eq("id", editingCategory.id);
+
+        if (updateError) {
+          throw new Error(
+            `ক্যাটাগরি আপডেট হয়নি: ${updateError.message}। পণ্যের তথ্য পরিবর্তিত হয়ে থাকলে আগের Slug দিয়ে পুনরায় মিলিয়ে নিন।`,
+          );
+        }
+
+        setMessage("ক্যাটাগরি সফলভাবে আপডেট হয়েছে।");
+      } else {
+        const { error: insertError } = await supabase
+          .from("categories")
+          .insert(payload);
+
+        if (insertError) throw insertError;
+
+        setMessage("নতুন ক্যাটাগরি সফলভাবে তৈরি হয়েছে।");
+      }
+
+      setModalOpen(false);
+      setEditingCategory(null);
+      setForm(emptyForm);
+
+      await loadCategories();
+    } catch (err) {
+      setError(err.message || "ক্যাটাগরি সংরক্ষণ করা যায়নি।");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (category) => {
+    const confirmed = window.confirm(
+      category.productCount > 0
+        ? `"${category.name}" ক্যাটাগরিতে ${category.productCount}টি পণ্য আছে। আগে পণ্যগুলো অন্য ক্যাটাগরিতে সরান।`
+        : `"${category.name}" ক্যাটাগরিটি স্থায়ীভাবে Delete করতে চান?`,
+    );
+
+    if (!confirmed || category.productCount > 0) return;
+
+    setError("");
+    setMessage("");
+
+    try {
+      const { error: deleteError } = await supabase
+        .from("categories")
+        .delete()
+        .eq("id", category.id);
+
+      if (deleteError) throw deleteError;
+
+      setMessage("ক্যাটাগরি সফলভাবে Delete হয়েছে।");
+      await loadCategories();
+    } catch (err) {
+      setError(err.message || "ক্যাটাগরি Delete করা যায়নি।");
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Categories</h1>
+          <p className="mt-1 text-sm text-gray-500">
+            আপনার স্টোরের সকল পণ্যের ক্যাটাগরি পরিচালনা করুন।
+          </p>
+        </div>
+
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={loadCategories}
+            disabled={loading}
+            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+          >
+            <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
+            Refresh
+          </button>
+
+          <button
+            type="button"
+            onClick={openAddModal}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#123d32] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1b5747]"
+          >
+            <Plus size={18} />
+            Add Category
+          </button>
+        </div>
+      </div>
+
+      {/* Notifications */}
+      {message && (
+        <div className="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700">
+          <CheckCircle size={18} />
+          {message}
+          <button
+            type="button"
+            onClick={() => setMessage("")}
+            className="ml-auto"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
+
+      {error && !modalOpen && (
+        <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <AlertCircle size={18} className="mt-0.5 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* Statistics */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-gray-500">Total Categories</p>
+            <Tags className="text-[#123d32]" size={22} />
+          </div>
+          <h2 className="mt-3 text-3xl font-bold text-gray-900">
+            {categories.length}
+          </h2>
+        </div>
+
+        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-gray-500">Active Categories</p>
+            <CheckCircle className="text-green-600" size={22} />
+          </div>
+          <h2 className="mt-3 text-3xl font-bold text-gray-900">
+            {activeCount}
+          </h2>
+        </div>
+
+        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-gray-500">Products in Categories</p>
+            <Package className="text-blue-600" size={22} />
+          </div>
+          <h2 className="mt-3 text-3xl font-bold text-gray-900">
+            {totalProducts}
+          </h2>
+        </div>
+      </div>
+
+      {/* Category List */}
+      <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+        <div className="flex flex-col gap-3 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-bold text-gray-900">All Categories</h2>
+            <p className="mt-1 text-xs text-gray-500">
+              মোট {categories.length}টি ক্যাটাগরি
+            </p>
+          </div>
+
+          <div className="relative w-full sm:max-w-xs">
+            <Search
+              size={18}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+            />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="ক্যাটাগরি খুঁজুন..."
+              className="w-full rounded-xl border border-gray-200 py-2.5 pl-10 pr-4 text-sm outline-none focus:border-[#123d32]"
+            />
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="flex min-h-56 items-center justify-center gap-3 text-gray-500">
+            <LoaderCircle className="animate-spin" size={22} />
+            ক্যাটাগরি লোড হচ্ছে...
+          </div>
+        ) : filteredCategories.length === 0 ? (
+          <div className="flex min-h-56 flex-col items-center justify-center px-5 text-center">
+            <FolderOpen size={42} className="text-gray-300" />
+            <h3 className="mt-3 font-semibold text-gray-700">
+              কোনো ক্যাটাগরি পাওয়া যায়নি
+            </h3>
+            <p className="mt-1 text-sm text-gray-400">
+              নতুন ক্যাটাগরি যোগ করুন অথবা Search পরিবর্তন করুন।
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[750px] text-left text-sm">
+              <thead className="bg-gray-50 text-xs uppercase text-gray-500">
+                <tr>
+                  <th className="px-5 py-4">Category</th>
+                  <th className="px-5 py-4">Slug</th>
+                  <th className="px-5 py-4">Products</th>
+                  <th className="px-5 py-4">Status</th>
+                  <th className="px-5 py-4 text-right">Actions</th>
+                </tr>
+              </thead>
+
+              <tbody className="divide-y divide-gray-100">
+                {filteredCategories.map((category) => (
+                  <tr key={category.id} className="hover:bg-gray-50">
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-green-50 text-[#123d32]">
+                          {category.image ? (
+                            <img
+                              src={category.image}
+                              alt={category.name}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <Tags size={19} />
+                          )}
+                        </div>
+
+                        <div>
+                          <p className="font-semibold text-gray-800">
+                            {category.name}
+                          </p>
+                          <p className="mt-0.5 max-w-xs truncate text-xs text-gray-400">
+                            {category.description || "কোনো বিবরণ নেই"}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td className="px-5 py-4 text-gray-500">{category.slug}</td>
+
+                    <td className="px-5 py-4">
+                      <span className="rounded-lg bg-blue-50 px-3 py-1.5 font-semibold text-blue-700">
+                        {category.productCount}
+                      </span>
+                    </td>
+
+                    <td className="px-5 py-4">
+                      <span
+                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                          category.is_active
+                            ? "bg-green-50 text-green-700"
+                            : "bg-gray-100 text-gray-600"
+                        }`}
+                      >
+                        {category.is_active ? "Active" : "Inactive"}
+                      </span>
+                    </td>
+
+                    <td className="px-5 py-4">
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(category)}
+                          title="Edit Category"
+                          className="rounded-lg border border-gray-200 p-2 text-blue-600 hover:bg-blue-50"
+                        >
+                          <Pencil size={16} />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(category)}
+                          title={
+                            category.productCount > 0
+                              ? "পণ্য সরানোর আগে Delete করা যাবে না"
+                              : "Delete Category"
+                          }
+                          className="rounded-lg border border-gray-200 p-2 text-red-600 hover:bg-red-50"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Add / Edit Modal */}
+      {modalOpen && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/50 p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeModal();
+          }}
+        >
+          <div className="my-auto w-full max-w-lg rounded-2xl bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-gray-100 p-5">
+              <div>
+                <h2 className="text-lg font-bold text-gray-900">
+                  {editingCategory ? "Edit Category" : "Add New Category"}
+                </h2>
+                <p className="mt-1 text-xs text-gray-500">
+                  ক্যাটাগরির তথ্য পূরণ করুন।
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={closeModal}
+                disabled={saving}
+                className="rounded-lg p-2 text-gray-500 hover:bg-gray-100"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4 p-5">
+              {error && (
+                <div className="flex items-start gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-700">
+                  <AlertCircle size={17} className="mt-0.5 shrink-0" />
+                  {error}
+                </div>
+              )}
+
+              <div>
+                <label className="mb-1.5 block text-sm font-semibold text-gray-700">
+                  Category Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={form.name}
+                  onChange={(event) => handleNameChange(event.target.value)}
+                  placeholder="যেমন: মধু"
+                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#123d32]"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-sm font-semibold text-gray-700">
+                  Category Slug *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={form.slug}
+                  onChange={(event) =>
+                    setForm((previous) => ({
+                      ...previous,
+                      slug: event.target.value,
+                    }))
+                  }
+                  placeholder="যেমন: honey"
+                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#123d32]"
+                />
+                <p className="mt-1 text-xs text-gray-400">
+                  URL ও পণ্য সংযুক্ত করার জন্য ব্যবহৃত হবে।
+                </p>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-sm font-semibold text-gray-700">
+                  Description
+                </label>
+                <textarea
+                  rows={3}
+                  value={form.description}
+                  onChange={(event) =>
+                    setForm((previous) => ({
+                      ...previous,
+                      description: event.target.value,
+                    }))
+                  }
+                  placeholder="ক্যাটাগরি সম্পর্কে সংক্ষিপ্ত বিবরণ..."
+                  className="w-full resize-none rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#123d32]"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-sm font-semibold text-gray-700">
+                  Image URL
+                </label>
+                <input
+                  type="url"
+                  value={form.image}
+                  onChange={(event) =>
+                    setForm((previous) => ({
+                      ...previous,
+                      image: event.target.value,
+                    }))
+                  }
+                  placeholder="https://example.com/image.jpg"
+                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#123d32]"
+                />
+              </div>
+
+              <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-gray-50 p-3">
+                <input
+                  type="checkbox"
+                  checked={form.is_active}
+                  onChange={(event) =>
+                    setForm((previous) => ({
+                      ...previous,
+                      is_active: event.target.checked,
+                    }))
+                  }
+                  className="h-4 w-4 accent-[#123d32]"
+                />
+                <span className="text-sm font-medium text-gray-700">
+                  Active Category
+                </span>
+              </label>
+
+              <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  disabled={saving}
+                  className="rounded-xl border border-gray-200 px-5 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#123d32] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1b5747] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {saving && (
+                    <LoaderCircle size={17} className="animate-spin" />
+                  )}
+                  {editingCategory ? "Update Category" : "Save Category"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default AdminCategories;

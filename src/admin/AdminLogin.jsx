@@ -1,6 +1,20 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { LockKeyhole, Mail, LoaderCircle, ShieldCheck } from "lucide-react";
+import { motion } from "motion/react";
+import {
+  LockKeyhole,
+  Mail,
+  LoaderCircle,
+  ShieldCheck,
+  Eye,
+  EyeOff,
+  ArrowLeft,
+  ArrowRight,
+  ShoppingBag,
+  CheckCircle2,
+  Sparkles,
+} from "lucide-react";
+
 import { supabase } from "../lib/supabase";
 
 const AdminLogin = () => {
@@ -8,39 +22,51 @@ const AdminLogin = () => {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const handleLogin = async (e) => {
     e.preventDefault();
 
+    if (loading) return;
+
     setError("");
     setLoading(true);
 
     try {
-      // Step 1: Authenticate user
       const { data, error: loginError } =
         await supabase.auth.signInWithPassword({
           email: email.trim(),
           password,
         });
 
-      if (loginError) throw loginError;
+      if (loginError) {
+        throw new Error("Email অথবা Password সঠিক নয়।");
+      }
 
-      // Step 2: Verify admin role
+      if (!data.user) {
+        throw new Error("User information পাওয়া যায়নি।");
+      }
+
       const { data: admin, error: adminError } = await supabase
         .from("admin_users")
-        .select("user_id, role")
+        .select("user_id")
         .eq("user_id", data.user.id)
         .eq("role", "admin")
         .maybeSingle();
 
-      if (adminError || !admin) {
+      if (adminError) {
+        console.error("Admin verification failed:", adminError.message);
+        await supabase.auth.signOut();
+        throw new Error("Admin permission যাচাই করা যায়নি।");
+      }
+
+      if (!admin) {
         await supabase.auth.signOut();
         throw new Error("আপনার Admin Access নেই।");
       }
 
-      // Step 3: Redirect to dashboard
       navigate("/admin", { replace: true });
     } catch (err) {
       setError(err.message || "Login করা যায়নি। আবার চেষ্টা করুন।");
@@ -50,98 +76,280 @@ const AdminLogin = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-700">
-            <ShieldCheck size={32} />
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f4f6f1] px-4 py-8 md:px-8">
+      {/* Background Decorations */}
+      <div
+        className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#173f2b]/10 blur-3xl"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -bottom-40 -right-32 h-[450px] w-[450px] rounded-full bg-[#efc66f]/20 blur-3xl"
+        aria-hidden="true"
+      />
+
+      <motion.div
+        initial={{ opacity: 0, y: 25 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        className="relative z-10 grid w-full max-w-6xl overflow-hidden rounded-[28px] bg-white shadow-2xl lg:grid-cols-2"
+      >
+        {/* Left Welcome Section */}
+        <div className="relative hidden min-h-[650px] flex-col justify-between overflow-hidden bg-[#173f2b] p-12 text-white lg:flex xl:p-16">
+          {/* Decorative Circles */}
+          <div
+            className="absolute -right-28 -top-28 h-80 w-80 rounded-full border border-white/10"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute -right-16 -top-16 h-56 w-56 rounded-full border border-white/10"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute -bottom-36 -left-20 h-80 w-80 rounded-full bg-[#efc66f]/10 blur-2xl"
+            aria-hidden="true"
+          />
+
+          <div className="relative z-10">
+            <Link to="/" className="inline-flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#efc66f] text-[#173f2b]">
+                <ShoppingBag size={25} />
+              </div>
+
+              <div>
+                <h2 className="text-2xl font-extrabold tracking-wide">
+                  TRUST MART
+                </h2>
+                <p className="text-xs tracking-[3px] text-[#efc66f]">
+                  PURE TRUST, BETTER LIFE
+                </p>
+              </div>
+            </Link>
           </div>
 
-          <h1 className="text-2xl font-bold text-gray-900">Trust Mart Admin</h1>
+          <div className="relative z-10">
+            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#efc66f]/30 bg-white/5 px-4 py-2 text-sm text-[#efc66f]">
+              <Sparkles size={16} />
+              Admin Control Center
+            </div>
 
-          <p className="mt-2 text-sm text-gray-500">
-            Admin Panel-এ প্রবেশ করতে Login করুন
-          </p>
+            <h1 className="text-4xl font-bold leading-tight xl:text-5xl">
+              Welcome to
+              <span className="mt-2 block text-[#efc66f]">
+                Trust Mart Admin
+              </span>
+            </h1>
+
+            <p className="mt-6 max-w-md text-base leading-8 text-gray-300">
+              আপনার অনলাইন ব্যবসার প্রতিটি কার্যক্রম পরিচালনা করুন একটি নিরাপদ ও
+              সহজ Admin Dashboard থেকে।
+            </p>
+
+            <div className="mt-10 space-y-5">
+              {[
+                "Product Management",
+                "Order Management",
+                "Business Dashboard",
+              ].map((item) => (
+                <div key={item} className="flex items-center gap-3">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#efc66f]/15 text-[#efc66f]">
+                    <CheckCircle2 size={17} />
+                  </div>
+                  <span className="text-sm font-medium text-gray-200">
+                    {item}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="relative z-10 border-t border-white/10 pt-6">
+            <p className="text-sm text-gray-400">
+              © {new Date().getFullYear()} Trust Mart. All rights reserved.
+            </p>
+          </div>
         </div>
 
-        {error && (
-          <div className="mb-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-            {error}
-          </div>
-        )}
+        {/* Right Login Section */}
+        <div className="flex items-center justify-center px-6 py-12 sm:px-12 lg:px-14">
+          <div className="w-full max-w-md">
+            {/* Mobile Logo */}
+            <div className="mb-10 text-center lg:hidden">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#173f2b] text-[#efc66f] shadow-lg">
+                <ShoppingBag size={30} />
+              </div>
 
-        <form onSubmit={handleLogin} className="space-y-5">
-          <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Email Address
-            </label>
+              <h2 className="text-2xl font-extrabold text-[#173f2b]">
+                TRUST MART
+              </h2>
 
-            <div className="relative">
-              <Mail
-                size={18}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-              />
-
-              <input
-                type="email"
-                required
-                autoComplete="username"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@example.com"
-                className="w-full rounded-lg border border-gray-300 py-3 pl-10 pr-4 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
-              />
+              <p className="mt-1 text-xs tracking-[3px] text-gray-500">
+                PURE TRUST, BETTER LIFE
+              </p>
             </div>
-          </div>
 
-          <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Password
-            </label>
+            {/* Login Heading */}
+            <div className="mb-8">
+              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#173f2b]/10 text-[#173f2b]">
+                <ShieldCheck size={30} />
+              </div>
 
-            <div className="relative">
-              <LockKeyhole
-                size={18}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-              />
+              <p className="mb-2 text-sm font-semibold uppercase tracking-[2px] text-[#b58a36]">
+                Secure Administration
+              </p>
 
-              <input
-                type="password"
-                required
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
-                className="w-full rounded-lg border border-gray-300 py-3 pl-10 pr-4 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
-              />
+              <h1 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">
+                Admin Login
+              </h1>
+
+              <p className="mt-3 leading-7 text-gray-500">
+                আপনার Admin Account-এ প্রবেশ করতে Email ও Password দিন।
+              </p>
             </div>
-          </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-700 py-3 font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {loading ? (
-              <>
-                <LoaderCircle size={20} className="animate-spin" />
-                Logging in...
-              </>
-            ) : (
-              "Admin Login"
+            {/* Error Message */}
+            {error && (
+              <motion.div
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                role="alert"
+                aria-live="polite"
+                className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+              >
+                {error}
+              </motion.div>
             )}
-          </button>
-        </form>
 
-        <div className="mt-6 text-center">
-          <Link
-            to="/"
-            className="text-sm text-gray-500 transition hover:text-green-700"
-          >
-            ← Back to Trust Mart
-          </Link>
+            {/* Login Form */}
+            <form onSubmit={handleLogin} className="space-y-5">
+              {/* Email */}
+              <div>
+                <label
+                  htmlFor="admin-email"
+                  className="mb-2 block text-sm font-semibold text-gray-700"
+                >
+                  Email Address
+                </label>
+
+                <div className="group relative">
+                  <Mail
+                    size={19}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 transition-colors group-focus-within:text-[#173f2b]"
+                    aria-hidden="true"
+                  />
+
+                  <input
+                    id="admin-email"
+                    type="email"
+                    required
+                    autoComplete="username"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="admin@example.com"
+                    disabled={loading}
+                    className="w-full rounded-xl border border-gray-200 bg-gray-50 py-4 pl-12 pr-4 text-gray-800 outline-none transition-all placeholder:text-gray-400 focus:border-[#173f2b] focus:bg-white focus:ring-4 focus:ring-[#173f2b]/10 disabled:cursor-not-allowed disabled:opacity-60"
+                  />
+                </div>
+              </div>
+
+              {/* Password */}
+              <div>
+                <div className="mb-2 flex items-center justify-between">
+                  <label
+                    htmlFor="admin-password"
+                    className="text-sm font-semibold text-gray-700"
+                  >
+                    Password
+                  </label>
+                </div>
+
+                <div className="group relative">
+                  <LockKeyhole
+                    size={19}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 transition-colors group-focus-within:text-[#173f2b]"
+                    aria-hidden="true"
+                  />
+
+                  <input
+                    id="admin-password"
+                    type={showPassword ? "text" : "password"}
+                    required
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    disabled={loading}
+                    className="w-full rounded-xl border border-gray-200 bg-gray-50 py-4 pl-12 pr-12 text-gray-800 outline-none transition-all placeholder:text-gray-400 focus:border-[#173f2b] focus:bg-white focus:ring-4 focus:ring-[#173f2b]/10 disabled:cursor-not-allowed disabled:opacity-60"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    disabled={loading}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
+                    aria-pressed={showPassword}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-[#173f2b] disabled:cursor-not-allowed"
+                  >
+                    {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Login Button */}
+              <button
+                type="submit"
+                disabled={loading}
+                className="group flex w-full items-center justify-center gap-3 rounded-xl bg-[#173f2b] py-4 font-bold text-white shadow-lg shadow-[#173f2b]/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#1d5638] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+              >
+                {loading ? (
+                  <>
+                    <LoaderCircle size={21} className="animate-spin" />
+                    যাচাই করা হচ্ছে...
+                  </>
+                ) : (
+                  <>
+                    Admin Panel-এ প্রবেশ করুন
+                    <ArrowRight
+                      size={19}
+                      className="transition-transform group-hover:translate-x-1"
+                    />
+                  </>
+                )}
+              </button>
+            </form>
+
+            {/* Security Notice */}
+            <div className="mt-7 flex items-start gap-3 rounded-xl border border-[#173f2b]/10 bg-[#f5f6ef] p-4">
+              <ShieldCheck
+                size={21}
+                className="mt-0.5 shrink-0 text-[#173f2b]"
+              />
+
+              <p className="text-xs leading-6 text-gray-600">
+                এই প্যানেলটি শুধুমাত্র অনুমোদিত Admin-দের জন্য। আপনার Login
+                Information অন্য কারও সঙ্গে শেয়ার করবেন না।
+              </p>
+            </div>
+
+            {/* Back to Website */}
+            <div className="mt-8 text-center">
+              <Link
+                to="/"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-gray-500 transition hover:text-[#173f2b]"
+              >
+                <ArrowLeft size={17} />
+                Back to Trust Mart
+              </Link>
+            </div>
+
+            {/* Mobile Footer */}
+            <p className="mt-8 text-center text-xs text-gray-400 lg:hidden">
+              © {new Date().getFullYear()} Trust Mart. All rights reserved.
+            </p>
+          </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };

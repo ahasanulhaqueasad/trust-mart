@@ -47,149 +47,158 @@ const QualityAssurance = () => {
         path="/quality-assurance"
       />
 
-      <main>
-        {/* Page Banner */}
-        <section className="relative bg-[#173f2b] py-20 md:py-28 overflow-hidden">
-          <div className="absolute -top-20 -right-20 w-72 h-72 bg-[#efc66f]/10 rounded-full blur-3xl" />
+      {/* Page Banner */}
+      <section className="relative overflow-hidden bg-[#173f2b] py-20 md:py-28">
+        <div
+          className="absolute -top-20 -right-20 h-72 w-72 rounded-full bg-[#efc66f]/10 blur-3xl"
+          aria-hidden="true"
+        />
 
-          <div className="container mx-auto px-4 lg:px-8 relative z-10 text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 25 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <ShieldCheck size={42} className="text-[#efc66f] mx-auto mb-5" />
-
-              <h1 className="text-4xl md:text-5xl font-bold text-white">
-                গুণগত মান ও যত্ন
-              </h1>
-
-              <p className="text-gray-200 mt-5 max-w-2xl mx-auto leading-8">
-                পণ্যের তথ্য, নির্বাচন ও গ্রাহকসেবায় আমাদের দায়িত্বশীল
-                দৃষ্টিভঙ্গি সম্পর্কে জানুন।
-              </p>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* Introduction */}
-        <section className="py-20 lg:py-28 bg-white">
-          <div className="container mx-auto px-4 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
-              <motion.div
-                initial={{ opacity: 0, x: -35 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.7 }}
-              >
-                <img
-                  src="/images/ghee.png"
-                  alt="ট্রাস্ট মার্টের পণ্য"
-                  loading="lazy"
-                  className="w-full h-[350px] md:h-[460px] object-cover rounded-3xl shadow-xl"
-                />
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, x: 35 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.7 }}
-              >
-                <SectionTitle
-                  subtitle="গুণগত মান"
-                  title="মানের প্রতি আমাদের দায়িত্বশীলতা"
-                  description="গ্রাহকের আস্থা অর্জনের জন্য পণ্যের তথ্য, পরিচিতি ও সেবার প্রতিটি ধাপে যত্নশীল থাকার চেষ্টা করি।"
-                  center={false}
-                />
-
-                <p className="text-gray-600 leading-8">
-                  আমরা মনে করি, ভালো কেনাকাটার অভিজ্ঞতার জন্য পণ্যের সঠিক
-                  পরিচিতি ও প্রয়োজনীয় তথ্য জানা অত্যন্ত গুরুত্বপূর্ণ।
-                </p>
-
-                <p className="text-gray-600 leading-8 mt-4">
-                  তাই গ্রাহকের প্রশ্নের উত্তর দেওয়া, পণ্যের তথ্য পরিষ্কারভাবে
-                  তুলে ধরা এবং দায়িত্বশীলভাবে সেবা দেওয়াকে গুরুত্ব দিই।
-                </p>
-
-                <Link
-                  to="/contact"
-                  className="inline-flex items-center gap-2 mt-8 bg-[#173f2b] hover:bg-[#1d5638] text-white px-7 py-3.5 rounded-full font-semibold transition-colors"
-                >
-                  আমাদের সঙ্গে যোগাযোগ করুন
-                  <ArrowRight size={18} />
-                </Link>
-              </motion.div>
-            </div>
-          </div>
-        </section>
-
-        {/* Quality Points */}
-        <section className="py-20 lg:py-28 bg-[#f5f6ef]">
-          <div className="container mx-auto px-4 lg:px-8">
-            <SectionTitle
-              subtitle="আমাদের কার্যপদ্ধতি"
-              title="যে বিষয়গুলোকে আমরা গুরুত্ব দিই"
-              description="পণ্যের মান ও গ্রাহকসেবার ক্ষেত্রে আমাদের কাজের মূল বিষয়গুলো।"
+        <div className="container relative z-10 mx-auto px-4 text-center lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 25 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+          >
+            <ShieldCheck
+              size={42}
+              className="mx-auto mb-5 text-[#efc66f]"
+              aria-hidden="true"
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {qualityPoints.map((point, index) => {
-                const Icon = point.icon;
+            <h1 className="text-4xl font-bold text-white md:text-5xl">
+              গুণগত মান ও যত্ন
+            </h1>
 
-                return (
-                  <motion.div
-                    key={point.title}
-                    initial={{ opacity: 0, y: 25 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.5, delay: index * 0.1 }}
-                    whileHover={{ y: -7 }}
-                    className="bg-white p-7 rounded-2xl border border-gray-100 shadow-sm"
-                  >
-                    <div className="w-14 h-14 rounded-xl bg-[#173f2b] flex items-center justify-center mb-6">
-                      <Icon size={27} className="text-[#efc66f]" />
-                    </div>
+            <p className="mx-auto mt-5 max-w-2xl leading-8 text-gray-200">
+              পণ্যের তথ্য, নির্বাচন ও গ্রাহকসেবায় আমাদের দায়িত্বশীল দৃষ্টিভঙ্গি
+              সম্পর্কে জানুন।
+            </p>
+          </motion.div>
+        </div>
+      </section>
 
-                    <h3 className="text-lg font-bold text-[#173f2b] mb-3">
-                      {point.title}
-                    </h3>
+      {/* Introduction */}
+      <section className="bg-white py-20 lg:py-28">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-2">
+            <motion.div
+              initial={{ opacity: 0, x: -35 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7 }}
+            >
+              <img
+                src="/images/ghee.png"
+                alt="ট্রাস্ট মার্টের পণ্য"
+                loading="lazy"
+                decoding="async"
+                className="h-[350px] w-full rounded-3xl object-cover shadow-xl md:h-[460px]"
+              />
+            </motion.div>
 
-                    <p className="text-gray-600 text-sm leading-7">
-                      {point.description}
-                    </p>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+            <motion.div
+              initial={{ opacity: 0, x: 35 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7 }}
+            >
+              <SectionTitle
+                subtitle="গুণগত মান"
+                title="মানের প্রতি আমাদের দায়িত্বশীলতা"
+                description="গ্রাহকের আস্থা অর্জনের জন্য পণ্যের তথ্য, পরিচিতি ও সেবার প্রতিটি ধাপে যত্নশীল থাকার চেষ্টা করি।"
+                center={false}
+              />
 
-        {/* Closing Section */}
-        <section className="py-20 bg-white">
-          <div className="container mx-auto px-4 lg:px-8">
-            <div className="max-w-3xl mx-auto text-center bg-[#173f2b] rounded-3xl p-8 md:p-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-white">
-                আপনার আস্থা আমাদের কাছে গুরুত্বপূর্ণ
-              </h2>
+              <p className="leading-8 text-gray-600">
+                আমরা মনে করি, ভালো কেনাকাটার অভিজ্ঞতার জন্য পণ্যের সঠিক পরিচিতি
+                ও প্রয়োজনীয় তথ্য জানা অত্যন্ত গুরুত্বপূর্ণ।
+              </p>
 
-              <p className="text-gray-200 leading-8 mt-5">
-                পণ্য সম্পর্কে কোনো প্রশ্ন থাকলে নির্দ্বিধায় আমাদের সঙ্গে যোগাযোগ
-                করুন।
+              <p className="mt-4 leading-8 text-gray-600">
+                তাই গ্রাহকের প্রশ্নের উত্তর দেওয়া, পণ্যের তথ্য পরিষ্কারভাবে তুলে
+                ধরা এবং দায়িত্বশীলভাবে সেবা দেওয়াকে গুরুত্ব দিই।
               </p>
 
               <Link
                 to="/contact"
-                className="inline-flex items-center gap-2 mt-8 bg-[#efc66f] hover:bg-white text-[#173f2b] px-8 py-4 rounded-full font-bold transition-colors"
+                className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#173f2b] px-7 py-3.5 font-semibold text-white transition-colors hover:bg-[#1d5638]"
               >
-                যোগাযোগ করুন
-                <ArrowRight size={18} />
+                আমাদের সঙ্গে যোগাযোগ করুন
+                <ArrowRight size={18} aria-hidden="true" />
               </Link>
-            </div>
+            </motion.div>
           </div>
-        </section>
-      </main>
+        </div>
+      </section>
+
+      {/* Quality Points */}
+      <section className="bg-[#f5f6ef] py-20 lg:py-28">
+        <div className="container mx-auto px-4 lg:px-8">
+          <SectionTitle
+            subtitle="আমাদের কার্যপদ্ধতি"
+            title="যে বিষয়গুলোকে আমরা গুরুত্ব দিই"
+            description="পণ্যের মান ও গ্রাহকসেবার ক্ষেত্রে আমাদের কাজের মূল বিষয়গুলো।"
+          />
+
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {qualityPoints.map((point, index) => {
+              const Icon = point.icon;
+
+              return (
+                <motion.div
+                  key={point.title}
+                  initial={{ opacity: 0, y: 25 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                  whileHover={{ y: -7 }}
+                  className="rounded-2xl border border-gray-100 bg-white p-7 shadow-sm"
+                >
+                  <div
+                    className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-[#173f2b]"
+                    aria-hidden="true"
+                  >
+                    <Icon size={27} className="text-[#efc66f]" />
+                  </div>
+
+                  <h3 className="mb-3 text-lg font-bold text-[#173f2b]">
+                    {point.title}
+                  </h3>
+
+                  <p className="text-sm leading-7 text-gray-600">
+                    {point.description}
+                  </p>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Closing Section */}
+      <section className="bg-white py-20">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="mx-auto max-w-3xl rounded-3xl bg-[#173f2b] p-8 text-center md:p-12">
+            <h2 className="text-3xl font-bold text-white md:text-4xl">
+              আপনার আস্থা আমাদের কাছে গুরুত্বপূর্ণ
+            </h2>
+
+            <p className="mt-5 leading-8 text-gray-200">
+              পণ্য সম্পর্কে কোনো প্রশ্ন থাকলে নির্দ্বিধায় আমাদের সঙ্গে যোগাযোগ
+              করুন।
+            </p>
+
+            <Link
+              to="/contact"
+              className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#efc66f] px-8 py-4 font-bold text-[#173f2b] transition-colors hover:bg-white"
+            >
+              যোগাযোগ করুন
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
     </>
   );
 };

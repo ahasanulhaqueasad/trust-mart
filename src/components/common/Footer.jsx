@@ -19,32 +19,38 @@ const Footer = () => {
     { name: "সরাসরি যোগাযোগ", path: "/contact" },
   ];
 
-  const activeLinkClass = "text-orange-500 font-bold underline";
+  const activeLinkClass = "text-[#efc66f] font-bold";
   const inactiveLinkClass = "text-gray-300 hover:text-[#efc66f]";
+
+  const getLinkClass = ({ isActive }) =>
+    `transition-colors duration-200 ${
+      isActive ? activeLinkClass : inactiveLinkClass
+    }`;
 
   return (
     <footer className="bg-[#123522] text-white">
-      <div className="container mx-auto px-4 lg:px-8 pt-16 pb-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+      <div className="container mx-auto px-4 pt-16 pb-8 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand Information */}
           <div>
             <Link
               to="/"
-              className="flex items-center mb-5"
+              className="mb-5 inline-flex items-center"
               aria-label="Trust Mart হোমপেজে যান"
             >
               <img
                 src="/images/logo.png"
-                alt="Trust Mart - বিশ্বস্ত অনলাইন শপিং ব্র্যান্ডের লোগো"
-                title="Trust Mart Logo"
+                alt="Trust Mart Logo"
+                title="Trust Mart"
                 width="288"
                 height="48"
+                loading="lazy"
                 decoding="async"
-                className="w-64 sm:w-72 h-12 object-contain object-left"
+                className="h-12 w-64 object-contain object-left sm:w-72"
               />
             </Link>
 
-            <p className="text-gray-300 leading-7 text-sm">
+            <p className="text-sm leading-7 text-gray-300">
               আপনার দৈনন্দিন প্রয়োজনীয় পণ্য কেনাকাটায় সহজ ও স্বাচ্ছন্দ্যময়
               অভিজ্ঞতা দিতে আমরা প্রতিশ্রুতিবদ্ধ।
             </p>
@@ -52,7 +58,7 @@ const Footer = () => {
 
           {/* Quick Links */}
           <div>
-            <h3 className="text-lg font-bold mb-6 text-[#efc66f]">
+            <h3 className="mb-6 text-lg font-bold text-[#efc66f]">
               গুরুত্বপূর্ণ লিংক
             </h3>
 
@@ -63,14 +69,12 @@ const Footer = () => {
                     <NavLink
                       to={link.path}
                       end={link.path === "/"}
-                      className={({ isActive }) =>
-                        `flex items-center gap-2 transition-colors text-sm ${
-                          isActive ? activeLinkClass : inactiveLinkClass
-                        }`
-                      }
+                      className={getLinkClass}
                     >
-                      <ArrowUpRight size={15} aria-hidden="true" />
-                      {link.name}
+                      <span className="inline-flex items-center gap-2 text-sm">
+                        <ArrowUpRight size={15} aria-hidden="true" />
+                        {link.name}
+                      </span>
                     </NavLink>
                   </li>
                 ))}
@@ -80,7 +84,7 @@ const Footer = () => {
 
           {/* Customer Support */}
           <div>
-            <h3 className="text-lg font-bold mb-6 text-[#efc66f]">
+            <h3 className="mb-6 text-lg font-bold text-[#efc66f]">
               গ্রাহক সেবা
             </h3>
 
@@ -88,14 +92,7 @@ const Footer = () => {
               <ul className="space-y-4 text-sm">
                 {supportLinks.map((link, index) => (
                   <li key={`${link.path}-${index}`}>
-                    <NavLink
-                      to={link.path}
-                      className={({ isActive }) =>
-                        `transition-colors ${
-                          isActive ? activeLinkClass : inactiveLinkClass
-                        }`
-                      }
-                    >
+                    <NavLink to={link.path} className={getLinkClass}>
                       {link.name}
                     </NavLink>
                   </li>
@@ -106,7 +103,7 @@ const Footer = () => {
 
           {/* Contact Information */}
           <div>
-            <h3 className="text-lg font-bold mb-6 text-[#efc66f]">
+            <h3 className="mb-6 text-lg font-bold text-[#efc66f]">
               যোগাযোগ করুন
             </h3>
 
@@ -115,17 +112,17 @@ const Footer = () => {
               <div className="flex items-start gap-3">
                 <Phone
                   size={19}
-                  className="text-[#efc66f] shrink-0"
+                  className="shrink-0 text-[#efc66f]"
                   aria-hidden="true"
                 />
 
                 <div>
-                  <p className="text-white font-medium mb-1">ফোন / WhatsApp</p>
+                  <p className="mb-1 font-medium text-white">ফোন / WhatsApp</p>
 
                   <a
                     href="tel:+8801838041204"
-                    aria-label="Trust Mart-এ ফোন করুন"
-                    className="hover:text-[#efc66f] transition-colors"
+                    className="transition-colors hover:text-[#efc66f]"
+                    aria-label="01838041204 নম্বরে ফোন করুন"
                   >
                     01838041204
                   </a>
@@ -136,12 +133,12 @@ const Footer = () => {
               <div className="flex items-start gap-3">
                 <MapPin
                   size={19}
-                  className="text-[#efc66f] shrink-0"
+                  className="shrink-0 text-[#efc66f]"
                   aria-hidden="true"
                 />
 
                 <div>
-                  <p className="text-white font-medium mb-1">আমাদের ঠিকানা</p>
+                  <p className="mb-1 font-medium text-white">আমাদের ঠিকানা</p>
 
                   <p>ঠিকানা জানতে যোগাযোগ করুন।</p>
                 </div>
@@ -156,7 +153,7 @@ const Footer = () => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Trust Mart-এর সঙ্গে WhatsApp-এ যোগাযোগ করুন"
-              className="inline-flex items-center gap-2 mt-6 bg-[#efc66f] text-[#173f2b] font-semibold px-5 py-3 rounded-full text-sm hover:bg-white transition-colors"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#efc66f] px-5 py-3 text-sm font-semibold text-[#173f2b] transition-colors hover:bg-white"
             >
               <MessageCircle size={18} aria-hidden="true" />
               WhatsApp-এ যোগাযোগ করুন
@@ -165,12 +162,12 @@ const Footer = () => {
         </div>
 
         {/* Bottom Copyright */}
-        <div className="border-t border-white/15 mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center">
-          <p className="text-gray-400 text-sm">
+        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/15 pt-6 text-center sm:flex-row">
+          <p className="text-sm text-gray-400">
             © {currentYear} ট্রাস্ট মার্ট। সর্বস্বত্ব সংরক্ষিত।
           </p>
 
-          <p className="text-gray-400 text-sm">
+          <p className="text-sm text-gray-400">
             <span className="text-[#efc66f]">বিশুদ্ধতার বিশ্বস্ত ঠিকানা</span>
           </p>
         </div>
