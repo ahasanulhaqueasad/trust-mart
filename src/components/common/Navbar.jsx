@@ -10,10 +10,65 @@ import {
 } from "lucide-react";
 
 import { useCart } from "../../context/useCart";
+import { supabase } from "../../lib/supabase";
+
+const DEFAULT_SETTINGS = {
+  store_name: "Trust Mart",
+  logo_url: "/images/logo.png",
+  support_phone: "01838041204",
+  whatsapp_number: "01838041204",
+};
+
+const getWhatsAppLink = (number) => {
+  const digits = String(number || "").replace(/\D/g, "");
+
+  if (!digits) return "https://wa.me/8801838041204";
+
+  const internationalNumber = digits.startsWith("0") ? `88${digits}` : digits;
+
+  return `https://wa.me/${internationalNumber}`;
+};
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+
   const { cartCount } = useCart();
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchSettings = async () => {
+      const { data, error } = await supabase
+        .from("store_settings")
+        .select("store_name, logo_url, support_phone, whatsapp_number")
+        .eq("id", true)
+        .maybeSingle();
+
+      if (error) {
+        console.error("Navbar settings load error:", error);
+        return;
+      }
+
+      if (isMounted && data) {
+        setSettings({
+          store_name: data.store_name || DEFAULT_SETTINGS.store_name,
+          logo_url: data.logo_url || DEFAULT_SETTINGS.logo_url,
+          support_phone: data.support_phone || DEFAULT_SETTINGS.support_phone,
+          whatsapp_number:
+            data.whatsapp_number ||
+            data.support_phone ||
+            DEFAULT_SETTINGS.whatsapp_number,
+        });
+      }
+    };
+
+    fetchSettings();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const navLinks = [
     { name: "হোম", path: "/" },
@@ -24,7 +79,7 @@ const Navbar = () => {
     { name: "যোগাযোগ", path: "/contact" },
   ];
 
-  const whatsappLink = "https://wa.me/8801838041204";
+  const whatsappLink = getWhatsAppLink(settings.whatsapp_number);
 
   const closeMenu = () => setIsOpen(false);
 
@@ -36,6 +91,7 @@ const Navbar = () => {
     };
 
     window.addEventListener("keydown", handleEscape);
+
     return () => window.removeEventListener("keydown", handleEscape);
   }, [isOpen]);
 
@@ -64,16 +120,20 @@ const Navbar = () => {
               to="/"
               onClick={closeMenu}
               className="flex shrink-0 items-center"
-              aria-label="Trust Mart হোমপেজে যান"
+              aria-label={`${settings.store_name} হোমপেজে যান`}
             >
               <img
-                src="/images/logo.png"
-                alt="Trust Mart Logo"
-                title="Trust Mart"
+                src={settings.logo_url}
+                alt={`${settings.store_name} Logo`}
+                title={settings.store_name}
                 width="288"
                 height="48"
                 fetchPriority="high"
                 decoding="async"
+                onError={(event) => {
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.src = DEFAULT_SETTINGS.logo_url;
+                }}
                 className="h-11 w-52 object-contain object-left sm:w-64"
               />
             </Link>
@@ -110,6 +170,7 @@ const Navbar = () => {
                 className="relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-100 bg-gray-50 text-[#176b45] transition hover:border-[#c9e4d2] hover:bg-[#eaf5ee]"
               >
                 <ShoppingCart size={20} aria-hidden="true" />
+
                 {safeCartCount > 0 && (
                   <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold text-white">
                     {displayedCartCount}
@@ -138,6 +199,7 @@ const Navbar = () => {
                 className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[#eaf5ee] text-[#176b45]"
               >
                 <ShoppingCart size={21} />
+
                 {safeCartCount > 0 && (
                   <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold text-white">
                     {displayedCartCount}

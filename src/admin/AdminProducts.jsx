@@ -25,17 +25,36 @@ const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const getStoragePathFromPublicUrl = (imageUrl) => {
   if (!imageUrl || typeof imageUrl !== "string") return null;
 
-  const marker = `/storage/v1/object/public/${STORAGE_BUCKET}/`;
-  const markerIndex = imageUrl.indexOf(marker);
-
-  if (markerIndex === -1) return null;
-
-  const path = imageUrl.slice(markerIndex + marker.length).split("?")[0];
-
   try {
-    return decodeURIComponent(path);
-  } catch {
+    const url = new URL(imageUrl);
+
+    if (!["http:", "https:"].includes(url.protocol)) return null;
+
+    const marker = `/storage/v1/object/public/${STORAGE_BUCKET}/`;
+    const markerIndex = url.pathname.indexOf(marker);
+
+    if (markerIndex === -1) return null;
+
+    const path = decodeURIComponent(
+      url.pathname.slice(markerIndex + marker.length),
+    );
+
+    // Product images are stored in the root of the products bucket.
+    // Do not delete nested files such as store/logo files.
+    if (
+      !path ||
+      path.includes("/") ||
+      path.includes("\\") ||
+      path === "." ||
+      path === ".." ||
+      !/^[a-zA-Z0-9_-]+\.[a-zA-Z0-9]+$/.test(path)
+    ) {
+      return null;
+    }
+
     return path;
+  } catch {
+    return null;
   }
 };
 
@@ -93,7 +112,7 @@ const AdminProducts = () => {
     }
   }, []);
 
-  // Fetch categories from Supabase
+  // Fetch categories
   const fetchCategories = useCallback(async () => {
     setCategoriesLoading(true);
     setCategoryError("");
@@ -129,6 +148,7 @@ const AdminProducts = () => {
   }, []);
 
   // Initial loading
+  // Defer calls so state updates do not happen synchronously inside the effect.
   useEffect(() => {
     let active = true;
 
@@ -144,14 +164,16 @@ const AdminProducts = () => {
     };
   }, [fetchProducts, fetchCategories]);
 
-  // Release temporary image preview URL when the component unmounts.
+  // Release temporary preview URL
   useEffect(() => {
     return () => {
-      if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
+      if (imagePreviewUrl) {
+        URL.revokeObjectURL(imagePreviewUrl);
+      }
     };
   }, [imagePreviewUrl]);
 
-  // Handle image file selection
+  // Handle image selection
   const handleImageChange = (event) => {
     const file = event.target.files?.[0];
 
@@ -169,17 +191,14 @@ const AdminProducts = () => {
       return;
     }
 
-    if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
-
     setSelectedImageFile(file);
     setImagePreviewUrl(URL.createObjectURL(file));
     setError("");
     setSuccess("");
   };
 
+  // Clear selected image
   const clearSelectedImage = () => {
-    if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
-
     setSelectedImageFile(null);
     setImagePreviewUrl("");
   };
@@ -212,6 +231,8 @@ const AdminProducts = () => {
 
   // Open add form
   const openAddForm = () => {
+    if (saving || deletingId !== null) return;
+
     setEditingId(null);
     setForm(INITIAL_FORM);
     clearSelectedImage();
@@ -222,6 +243,8 @@ const AdminProducts = () => {
 
   // Open edit form
   const openEditForm = (product) => {
+    if (saving || deletingId !== null) return;
+
     setEditingId(product.id);
 
     setForm({
@@ -286,14 +309,15 @@ const AdminProducts = () => {
       return;
     }
 
-    let uploadedImagePath = null;
-
-    const oldImagePath =
+    const oldProduct =
       editingId !== null
-        ? getStoragePathFromPublicUrl(
-            products.find((product) => product.id === editingId)?.image,
-          )
+        ? products.find((product) => product.id === editingId)
         : null;
+
+    const oldImageUrl = oldProduct?.image || null;
+    const oldImagePath = getStoragePathFromPublicUrl(oldImageUrl);
+
+    let uploadedImagePath = null;
 
     setSaving(true);
     setError("");
@@ -302,7 +326,7 @@ const AdminProducts = () => {
     try {
       let imageUrl = form.image.trim() || null;
 
-      // Upload selected image to Supabase Storage
+      // Upload selected image
       if (selectedImageFile) {
         const extension =
           selectedImageFile.name.split(".").pop()?.toLowerCase() || "jpg";
@@ -366,8 +390,12 @@ const AdminProducts = () => {
           ),
         );
 
-        // Delete old Storage image after successful product update
-        if (uploadedImagePath && oldImagePath) {
+        // Delete only the previous managed product image
+        if (
+          oldImagePath &&
+          oldImageUrl !== imageUrl &&
+          oldImagePath !== uploadedImagePath
+        ) {
           const { error: oldImageDeleteError } = await supabase.storage
             .from(STORAGE_BUCKET)
             .remove([oldImagePath]);
@@ -377,10 +405,16 @@ const AdminProducts = () => {
               "Old product image cleanup failed:",
               oldImageDeleteError,
             );
-          }
-        }
 
-        setSuccess("পণ্য সফলভাবে Update হয়েছে।");
+            setSuccess(
+              "পণ্য Update হয়েছে, তবে পুরোনো ছবিটি Storage থেকে Delete করা যায়নি।",
+            );
+          } else {
+            setSuccess("পণ্য সফলভাবে Update হয়েছে।");
+          }
+        } else {
+          setSuccess("পণ্য সফলভাবে Update হয়েছে।");
+        }
       } else {
         const { data, error: insertError } = await supabase
           .from("products")
@@ -391,7 +425,6 @@ const AdminProducts = () => {
         if (insertError) throw insertError;
 
         setProducts((previous) => [data, ...previous]);
-
         setSuccess("নতুন পণ্য সফলভাবে যোগ হয়েছে।");
       }
 
@@ -400,7 +433,7 @@ const AdminProducts = () => {
       setForm(INITIAL_FORM);
       clearSelectedImage();
     } catch (err) {
-      // Remove newly uploaded image if product save fails
+      // Remove newly uploaded image if database save fails
       if (uploadedImagePath) {
         const { error: cleanupError } = await supabase.storage
           .from(STORAGE_BUCKET)
@@ -418,13 +451,15 @@ const AdminProducts = () => {
     }
   };
 
-  // Delete product and its Storage image
+  // Delete product and its managed Storage image
   const handleDelete = async (product) => {
+    if (saving || deletingId !== null) return;
+
     const confirmed = window.confirm(
       `"${product.name}" পণ্যটি Delete করতে চান?`,
     );
 
-    if (!confirmed || deletingId !== null) return;
+    if (!confirmed) return;
 
     setDeletingId(product.id);
     setError("");
@@ -460,7 +495,7 @@ const AdminProducts = () => {
         }
       }
 
-      setSuccess("পণ্য ও তার ছবি সফলভাবে Delete হয়েছে।");
+      setSuccess("পণ্য সফলভাবে Delete হয়েছে।");
     } catch (err) {
       console.error("Product deletion failed:", err);
       setError(err.message || "পণ্য Delete করা যায়নি।");
@@ -528,7 +563,8 @@ const AdminProducts = () => {
           <button
             type="button"
             onClick={openAddForm}
-            className="flex items-center gap-2 rounded-lg bg-green-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-green-800"
+            disabled={saving || deletingId !== null}
+            className="flex items-center gap-2 rounded-lg bg-green-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Plus size={18} />
             Add New Product
@@ -629,8 +665,9 @@ const AdminProducts = () => {
                     value={form.name}
                     onChange={handleChange}
                     required
+                    disabled={saving}
                     placeholder="যেমন: কালোজিরার মধু"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                    className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100"
                   />
                 </div>
 
@@ -649,7 +686,7 @@ const AdminProducts = () => {
                     value={form.category_slug}
                     onChange={handleCategoryChange}
                     required
-                    disabled={categoriesLoading}
+                    disabled={categoriesLoading || saving}
                     className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:cursor-not-allowed disabled:bg-gray-100"
                   >
                     <option value="">
@@ -673,7 +710,8 @@ const AdminProducts = () => {
                       <button
                         type="button"
                         onClick={fetchCategories}
-                        className="mt-2 font-semibold underline"
+                        disabled={saving}
+                        className="mt-2 font-semibold underline disabled:opacity-50"
                       >
                         আবার চেষ্টা করুন
                       </button>
@@ -731,8 +769,9 @@ const AdminProducts = () => {
                     value={form.price}
                     onChange={handleChange}
                     required
+                    disabled={saving}
                     placeholder="যেমন: 1000"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                    className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100"
                   />
                 </div>
 
@@ -749,8 +788,9 @@ const AdminProducts = () => {
                     name="unit"
                     value={form.unit}
                     onChange={handleChange}
+                    disabled={saving}
                     placeholder="কেজি / পিস / লিটার"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                    className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100"
                   />
                 </div>
 
@@ -770,7 +810,8 @@ const AdminProducts = () => {
                     step="1"
                     value={form.stock}
                     onChange={handleChange}
-                    className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                    disabled={saving}
+                    className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100"
                   />
                 </div>
 
@@ -821,6 +862,7 @@ const AdminProducts = () => {
 
                     {imagePreviewUrl || form.image ? (
                       <img
+                        key={imagePreviewUrl || form.image}
                         src={imagePreviewUrl || form.image}
                         alt="Product preview"
                         className="h-32 w-32 rounded-lg border border-gray-200 bg-gray-50 object-cover"
@@ -845,8 +887,9 @@ const AdminProducts = () => {
                       type="text"
                       value={form.image}
                       onChange={handleChange}
+                      disabled={saving || Boolean(selectedImageFile)}
                       placeholder="/images/honey/kalozira.png অথবা https://..."
-                      className="mt-2 w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                      className="mt-2 w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100"
                     />
                   </details>
                 </div>
@@ -865,8 +908,9 @@ const AdminProducts = () => {
                     rows={4}
                     value={form.description}
                     onChange={handleChange}
+                    disabled={saving}
                     placeholder="পণ্যের বিস্তারিত বিবরণ লিখুন..."
-                    className="w-full resize-y rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                    className="w-full resize-y rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100"
                   />
                 </div>
 
@@ -878,6 +922,7 @@ const AdminProducts = () => {
                       name="is_active"
                       checked={form.is_active}
                       onChange={handleChange}
+                      disabled={saving}
                       className="h-4 w-4 accent-green-700"
                     />
                     <span className="text-sm font-medium text-gray-700">
@@ -943,7 +988,9 @@ const AdminProducts = () => {
               fetchProducts();
               fetchCategories();
             }}
-            disabled={loading || categoriesLoading}
+            disabled={
+              loading || categoriesLoading || saving || deletingId !== null
+            }
             className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
           >
             <RefreshCw
@@ -1055,8 +1102,9 @@ const AdminProducts = () => {
                           <button
                             type="button"
                             onClick={() => openEditForm(product)}
+                            disabled={saving || deletingId !== null}
                             aria-label={`Edit ${product.name}`}
-                            className="rounded-lg bg-blue-50 p-2 text-blue-700 transition hover:bg-blue-100"
+                            className="rounded-lg bg-blue-50 p-2 text-blue-700 transition hover:bg-blue-100 disabled:opacity-50"
                           >
                             <Pencil size={16} />
                           </button>
@@ -1064,7 +1112,7 @@ const AdminProducts = () => {
                           <button
                             type="button"
                             onClick={() => handleDelete(product)}
-                            disabled={deletingId !== null}
+                            disabled={deletingId !== null || saving}
                             aria-label={`Delete ${product.name}`}
                             className="rounded-lg bg-red-50 p-2 text-red-600 transition hover:bg-red-100 disabled:opacity-50"
                           >

@@ -22,52 +22,14 @@ import {
 import { supabase } from "../lib/supabase";
 
 const menuItems = [
-  {
-    title: "Dashboard",
-    path: "/admin",
-    icon: LayoutDashboard,
-    end: true,
-  },
-  {
-    title: "Products",
-    path: "/admin/products",
-    icon: Package,
-  },
-  {
-    title: "Orders",
-    path: "/admin/orders",
-    icon: ShoppingBag,
-  },
-  {
-    title: "Customers",
-    path: "/admin/customers",
-    icon: Users,
-    disabled: true,
-  },
-  {
-    title: "Categories",
-    path: "/admin/categories",
-    icon: Tags,
-    disabled: true,
-  },
-  {
-    title: "Payments",
-    path: "/admin/payments",
-    icon: CreditCard,
-    disabled: true,
-  },
-  {
-    title: "Reviews",
-    path: "/admin/reviews",
-    icon: MessageSquare,
-    disabled: true,
-  },
-  {
-    title: "Settings",
-    path: "/admin/settings",
-    icon: Settings,
-    disabled: true,
-  },
+  { title: "Dashboard", path: "/admin", icon: LayoutDashboard, end: true },
+  { title: "Products", path: "/admin/products", icon: Package },
+  { title: "Orders", path: "/admin/orders", icon: ShoppingBag },
+  { title: "Customers", path: "/admin/customers", icon: Users },
+  { title: "Categories", path: "/admin/categories", icon: Tags },
+  { title: "Payments", path: "/admin/payments", icon: CreditCard },
+  { title: "Reviews", path: "/admin/reviews", icon: MessageSquare },
+  { title: "Settings", path: "/admin/settings", icon: Settings },
 ];
 
 const AdminDashboard = () => {
@@ -78,12 +40,10 @@ const AdminDashboard = () => {
   const location = useLocation();
 
   const currentPage =
-    menuItems.find(
-      (item) =>
-        !item.disabled &&
-        (item.end
-          ? location.pathname === item.path
-          : location.pathname.startsWith(item.path)),
+    menuItems.find((item) =>
+      item.end
+        ? location.pathname === item.path
+        : location.pathname.startsWith(item.path),
     )?.title || "Admin Panel";
 
   const handleLogout = async () => {
@@ -93,7 +53,6 @@ const AdminDashboard = () => {
 
     try {
       const { error } = await supabase.auth.signOut();
-
       if (error) throw error;
 
       navigate("/admin/login", { replace: true });
@@ -105,13 +64,10 @@ const AdminDashboard = () => {
     }
   };
 
-  const closeMobileMenu = () => {
-    setMobileMenuOpen(false);
-  };
+  const closeMobileMenu = () => setMobileMenuOpen(false);
 
   const sidebarContent = (
     <div className="flex h-full flex-col">
-      {/* Logo */}
       <div className="flex h-20 items-center gap-3 border-b border-white/10 px-6">
         <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-white">
           <img
@@ -141,7 +97,6 @@ const AdminDashboard = () => {
         </button>
       </div>
 
-      {/* Admin Profile */}
       <div className="mx-4 mt-5 flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-500/20 text-green-300">
           <ShieldCheck size={21} />
@@ -155,7 +110,6 @@ const AdminDashboard = () => {
         <span className="ml-auto h-2 w-2 rounded-full bg-green-400" />
       </div>
 
-      {/* Navigation */}
       <div className="flex-1 overflow-y-auto px-4 py-6">
         <p className="mb-3 px-3 text-[11px] font-bold uppercase tracking-[2px] text-green-300/60">
           Main Menu
@@ -164,24 +118,6 @@ const AdminDashboard = () => {
         <nav className="space-y-1.5">
           {menuItems.map((item) => {
             const Icon = item.icon;
-
-            if (item.disabled) {
-              return (
-                <div
-                  key={item.title}
-                  className="flex cursor-not-allowed items-center gap-3 rounded-xl px-4 py-3 text-sm text-white/35"
-                  title="Coming soon"
-                >
-                  <Icon size={19} />
-
-                  <span className="flex-1 font-medium">{item.title}</span>
-
-                  <span className="rounded-md bg-white/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-white/40">
-                    Soon
-                  </span>
-                </div>
-              );
-            }
 
             return (
               <NavLink
@@ -211,7 +147,6 @@ const AdminDashboard = () => {
         </nav>
       </div>
 
-      {/* Sidebar Bottom */}
       <div className="border-t border-white/10 p-4">
         <a
           href="/"
@@ -243,21 +178,19 @@ const AdminDashboard = () => {
 
   return (
     <div className="min-h-screen bg-gray-100">
-      {/* Desktop Sidebar */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 bg-[#123d32] md:block">
         {sidebarContent}
       </aside>
 
-      {/* Mobile Sidebar Overlay */}
       {mobileMenuOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/60 md:hidden"
+        <button
+          type="button"
+          className="fixed inset-0 z-50 cursor-default bg-black/60 md:hidden"
           onClick={closeMobileMenu}
-          aria-hidden="true"
+          aria-label="Close navigation overlay"
         />
       )}
 
-      {/* Mobile Sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-[60] w-72 max-w-[85vw] bg-[#123d32] shadow-2xl transition-transform duration-300 md:hidden ${
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
@@ -267,9 +200,7 @@ const AdminDashboard = () => {
         {sidebarContent}
       </aside>
 
-      {/* Main Content Area */}
       <div className="min-h-screen md:pl-72">
-        {/* Topbar */}
         <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-gray-200 bg-white px-4 shadow-sm sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
@@ -282,12 +213,9 @@ const AdminDashboard = () => {
             </button>
 
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="truncate text-lg font-bold text-gray-800 sm:text-xl">
-                  {currentPage}
-                </h1>
-              </div>
-
+              <h1 className="truncate text-lg font-bold text-gray-800 sm:text-xl">
+                {currentPage}
+              </h1>
               <p className="hidden text-xs text-gray-500 sm:block">
                 Welcome to your store management panel.
               </p>
@@ -306,7 +234,6 @@ const AdminDashboard = () => {
           </div>
         </header>
 
-        {/* Page Content */}
         <main className="min-h-[calc(100vh-80px)] p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>

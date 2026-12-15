@@ -27,9 +27,13 @@ import AdminRoute from "./admin/AdminRoute";
 import AdminDashboard from "./admin/AdminDashboard";
 import AdminProducts from "./admin/AdminProducts";
 import AdminOrders from "./admin/AdminOrders";
+import AdminCategories from "./admin/AdminCategories";
+import AdminCustomers from "./admin/AdminCustomers";
+import AdminPayments from "./admin/AdminPayments";
+import AdminReviews from "./admin/AdminReviews";
+import AdminSettings from "./admin/AdminSettings";
 
 const router = createBrowserRouter([
-  // Customer Website
   {
     path: "/",
     element: <MainLayout />,
@@ -37,36 +41,22 @@ const router = createBrowserRouter([
       { index: true, element: <Home /> },
       { path: "about", element: <AboutUs /> },
       { path: "products", element: <Products /> },
-      {
-        path: "products/:id",
-        element: <ProductDetails />,
-      },
+      { path: "products/:id", element: <ProductDetails /> },
       { path: "contact", element: <DirectContact /> },
-      {
-        path: "source-information",
-        element: <SourceInformation />,
-      },
-      {
-        path: "quality-assurance",
-        element: <QualityAssurance />,
-      },
-      {
-        path: "careful-packaging",
-        element: <CarefulPackaging />,
-      },
+      { path: "source-information", element: <SourceInformation /> },
+      { path: "quality-assurance", element: <QualityAssurance /> },
+      { path: "careful-packaging", element: <CarefulPackaging /> },
       { path: "cart", element: <Cart /> },
       { path: "checkout", element: <Checkout /> },
       { path: "paikari", element: <Paikari /> },
     ],
   },
 
-  // Admin Login
   {
     path: "/admin/login",
     element: <AdminLogin />,
   },
 
-  // Protected Admin Panel
   {
     path: "/admin",
     element: <AdminRoute />,
@@ -87,14 +77,13 @@ const router = createBrowserRouter([
               </div>
             ),
           },
-          {
-            path: "products",
-            element: <AdminProducts />,
-          },
-          {
-            path: "orders",
-            element: <AdminOrders />,
-          },
+          { path: "products", element: <AdminProducts /> },
+          { path: "orders", element: <AdminOrders /> },
+          { path: "customers", element: <AdminCustomers /> },
+          { path: "categories", element: <AdminCategories /> },
+          { path: "payments", element: <AdminPayments /> },
+          { path: "reviews", element: <AdminReviews /> },
+          { path: "settings", element: <AdminSettings /> },
         ],
       },
     ],
