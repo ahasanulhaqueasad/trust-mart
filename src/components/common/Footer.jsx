@@ -7,6 +7,8 @@ import {
   ArrowUpRight,
   Mail,
   Globe,
+  Sparkles,
+  Heart,
 } from "lucide-react";
 import { motion } from "motion/react";
 
@@ -29,7 +31,9 @@ const getWhatsAppLink = (number) => {
 
   if (!digits) return "https://wa.me/8801838041204";
 
-  return `https://wa.me/${digits.startsWith("0") ? `88${digits}` : digits}`;
+  const formattedNumber = digits.startsWith("0") ? `88${digits}` : digits;
+
+  return `https://wa.me/${formattedNumber}`;
 };
 
 const Footer = () => {
@@ -92,30 +96,45 @@ const Footer = () => {
     { name: "সরাসরি যোগাযোগ", path: "/contact" },
   ];
 
-  const activeLinkClass = "text-[#efc66f] font-bold";
+  const activeLinkClass = "font-bold text-[#efc66f]";
   const inactiveLinkClass = "text-gray-300 hover:text-[#efc66f]";
 
   const getLinkClass = ({ isActive }) =>
-    `transition-colors duration-200 ${
+    `group inline-flex items-center transition-all duration-300 hover:translate-x-1 ${
       isActive ? activeLinkClass : inactiveLinkClass
     }`;
 
-  const phoneDigits = settings.support_phone.replace(/\D/g, "");
+  const phoneDigits = String(settings.support_phone || "").replace(/\D/g, "");
+
   const phoneLink = phoneDigits
-    ? `tel:${phoneDigits.startsWith("0") ? `+88${phoneDigits}` : `+${phoneDigits}`}`
-    : "#";
+    ? `tel:${
+        phoneDigits.startsWith("0") ? `+88${phoneDigits}` : `+${phoneDigits}`
+      }`
+    : null;
 
   const whatsappLink = getWhatsAppLink(settings.whatsapp_number);
 
   return (
-    <footer className="bg-[#123522] text-white">
-      <div className="container mx-auto px-4 pt-16 pb-8 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
+    <footer className="relative overflow-hidden bg-gradient-to-br from-[#102e20] via-[#173f2b] to-[#0d281b] text-white">
+      {/* Background Decorations */}
+      <div
+        className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full border-[50px] border-[#efc66f]/5"
+        aria-hidden="true"
+      />
+
+      <div
+        className="pointer-events-none absolute -bottom-40 -left-32 h-96 w-96 rounded-full bg-[#efc66f]/5 blur-3xl"
+        aria-hidden="true"
+      />
+
+      <div className="container relative z-10 mx-auto px-4 pb-8 pt-16 lg:px-8 lg:pt-20">
+        {/* Main Footer */}
+        <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
           {/* Brand Information */}
           <div>
             <Link
               to="/"
-              className="mb-5 inline-flex items-center"
+              className="mb-6 inline-flex items-center rounded-xl"
               aria-label={`${settings.store_name} হোমপেজে যান`}
             >
               <img
@@ -134,53 +153,64 @@ const Footer = () => {
               />
             </Link>
 
-            <p className="mb-3 text-sm font-semibold text-[#efc66f]">
+            <p className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-[#efc66f]">
+              <Sparkles size={15} aria-hidden="true" />
               {settings.tagline}
             </p>
 
-            <p className="text-sm leading-7 text-gray-300">
+            <p className="max-w-xs text-sm leading-8 text-gray-300">
               আপনার দৈনন্দিন প্রয়োজনীয় পণ্য কেনাকাটায় সহজ ও স্বাচ্ছন্দ্যময়
               অভিজ্ঞতা দিতে আমরা প্রতিশ্রুতিবদ্ধ।
             </p>
 
             {/* Social Links */}
             {(settings.facebook_url || settings.instagram_url) && (
-              <div className="mt-5 flex items-center gap-3">
-                {settings.facebook_url && (
-                  <a
-                    href={settings.facebook_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Facebook পেজ দেখুন"
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-[#efc66f] hover:text-[#173f2b]"
-                  >
-                    <Globe size={19} />
-                  </a>
-                )}
+              <div className="mt-7">
+                <p className="mb-3 text-sm font-semibold text-white">
+                  আমাদের সোশ্যাল মিডিয়া
+                </p>
 
-                {settings.instagram_url && (
-                  <a
-                    href={settings.instagram_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Instagram প্রোফাইল দেখুন"
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-[#efc66f] hover:text-[#173f2b]"
-                  >
-                    <Globe size={19} />
-                  </a>
-                )}
+                <div className="flex items-center gap-3">
+                  {settings.facebook_url && (
+                    <motion.a
+                      whileHover={{ y: -4 }}
+                      href={settings.facebook_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Facebook পেজ দেখুন"
+                      className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-all duration-300 hover:border-[#efc66f] hover:bg-[#efc66f] hover:text-[#173f2b]"
+                    >
+                      <Globe size={19} aria-hidden="true" />
+                    </motion.a>
+                  )}
+
+                  {settings.instagram_url && (
+                    <motion.a
+                      whileHover={{ y: -4 }}
+                      href={settings.instagram_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Instagram প্রোফাইল দেখুন"
+                      className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-all duration-300 hover:border-[#efc66f] hover:bg-[#efc66f] hover:text-[#173f2b]"
+                    >
+                      <Globe size={19} aria-hidden="true" />
+                    </motion.a>
+                  )}
+                </div>
               </div>
             )}
           </div>
 
           {/* Quick Links */}
           <div>
-            <h3 className="mb-6 text-lg font-bold text-[#efc66f]">
+            <h3 className="mb-7 text-lg font-bold text-[#efc66f]">
               গুরুত্বপূর্ণ লিংক
             </h3>
 
+            <div className="mb-5 h-0.5 w-12 rounded-full bg-[#efc66f]" />
+
             <nav aria-label="গুরুত্বপূর্ণ পেজসমূহ">
-              <ul className="space-y-3">
+              <ul className="space-y-4">
                 {quickLinks.map((link) => (
                   <li key={link.path}>
                     <NavLink
@@ -189,7 +219,11 @@ const Footer = () => {
                       className={getLinkClass}
                     >
                       <span className="inline-flex items-center gap-2 text-sm">
-                        <ArrowUpRight size={15} aria-hidden="true" />
+                        <ArrowUpRight
+                          size={15}
+                          className="text-[#efc66f]/70 transition-colors group-hover:text-[#efc66f]"
+                          aria-hidden="true"
+                        />
                         {link.name}
                       </span>
                     </NavLink>
@@ -201,15 +235,22 @@ const Footer = () => {
 
           {/* Customer Support */}
           <div>
-            <h3 className="mb-6 text-lg font-bold text-[#efc66f]">
+            <h3 className="mb-7 text-lg font-bold text-[#efc66f]">
               গ্রাহক সেবা
             </h3>
+
+            <div className="mb-5 h-0.5 w-12 rounded-full bg-[#efc66f]" />
 
             <nav aria-label="গ্রাহক সেবা সম্পর্কিত পেজসমূহ">
               <ul className="space-y-4 text-sm">
                 {supportLinks.map((link, index) => (
                   <li key={`${link.path}-${index}`}>
                     <NavLink to={link.path} className={getLinkClass}>
+                      <ArrowUpRight
+                        size={15}
+                        className="mr-2 shrink-0 text-[#efc66f]/70"
+                        aria-hidden="true"
+                      />
                       {link.name}
                     </NavLink>
                   </li>
@@ -220,31 +261,39 @@ const Footer = () => {
 
           {/* Contact Information */}
           <div>
-            <h3 className="mb-6 text-lg font-bold text-[#efc66f]">
+            <h3 className="mb-7 text-lg font-bold text-[#efc66f]">
               যোগাযোগ করুন
             </h3>
 
-            <address className="not-italic space-y-5 text-sm text-gray-300">
+            <div className="mb-5 h-0.5 w-12 rounded-full bg-[#efc66f]" />
+
+            <address className="space-y-6 text-sm not-italic text-gray-300">
               {/* Phone */}
               {settings.support_phone && (
                 <div className="flex items-start gap-3">
-                  <Phone
-                    size={19}
-                    className="shrink-0 text-[#efc66f]"
-                    aria-hidden="true"
-                  />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#efc66f]/20 bg-[#efc66f]/10">
+                    <Phone
+                      size={18}
+                      className="text-[#efc66f]"
+                      aria-hidden="true"
+                    />
+                  </div>
 
-                  <div>
-                    <p className="mb-1 font-medium text-white">
+                  <div className="pt-1">
+                    <p className="mb-1 font-semibold text-white">
                       ফোন / WhatsApp
                     </p>
 
-                    <a
-                      href={phoneLink}
-                      className="transition-colors hover:text-[#efc66f]"
-                    >
-                      {settings.support_phone}
-                    </a>
+                    {phoneLink ? (
+                      <a
+                        href={phoneLink}
+                        className="transition-colors hover:text-[#efc66f]"
+                      >
+                        {settings.support_phone}
+                      </a>
+                    ) : (
+                      <p>{settings.support_phone}</p>
+                    )}
                   </div>
                 </div>
               )}
@@ -252,14 +301,16 @@ const Footer = () => {
               {/* Email */}
               {settings.support_email && (
                 <div className="flex items-start gap-3">
-                  <Mail
-                    size={19}
-                    className="shrink-0 text-[#efc66f]"
-                    aria-hidden="true"
-                  />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#efc66f]/20 bg-[#efc66f]/10">
+                    <Mail
+                      size={18}
+                      className="text-[#efc66f]"
+                      aria-hidden="true"
+                    />
+                  </div>
 
-                  <div>
-                    <p className="mb-1 font-medium text-white">ইমেইল</p>
+                  <div className="min-w-0 pt-1">
+                    <p className="mb-1 font-semibold text-white">ইমেইল</p>
 
                     <a
                       href={`mailto:${settings.support_email}`}
@@ -274,14 +325,18 @@ const Footer = () => {
               {/* Address */}
               {settings.address && (
                 <div className="flex items-start gap-3">
-                  <MapPin
-                    size={19}
-                    className="shrink-0 text-[#efc66f]"
-                    aria-hidden="true"
-                  />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#efc66f]/20 bg-[#efc66f]/10">
+                    <MapPin
+                      size={18}
+                      className="text-[#efc66f]"
+                      aria-hidden="true"
+                    />
+                  </div>
 
-                  <div>
-                    <p className="mb-1 font-medium text-white">আমাদের ঠিকানা</p>
+                  <div className="pt-1">
+                    <p className="mb-1 font-semibold text-white">
+                      আমাদের ঠিকানা
+                    </p>
 
                     <p className="leading-6">{settings.address}</p>
                   </div>
@@ -291,13 +346,13 @@ const Footer = () => {
 
             {/* WhatsApp Button */}
             <motion.a
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.96 }}
+              whileHover={{ y: -3 }}
+              whileTap={{ scale: 0.97 }}
               href={whatsappLink}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${settings.store_name}-এর সঙ্গে WhatsApp-এ যোগাযোগ করুন`}
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#efc66f] px-5 py-3 text-sm font-semibold text-[#173f2b] transition-colors hover:bg-white"
+              className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#efc66f] px-5 py-3 text-sm font-bold text-[#173f2b] shadow-lg shadow-black/10 transition-colors duration-300 hover:bg-white"
             >
               <MessageCircle size={18} aria-hidden="true" />
               WhatsApp-এ যোগাযোগ করুন
@@ -306,16 +361,26 @@ const Footer = () => {
         </div>
 
         {/* Bottom Copyright */}
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/15 pt-6 text-center sm:flex-row">
-          <p className="text-sm text-gray-400">
-            © {currentYear} {settings.store_name}। সর্বস্বত্ব সংরক্ষিত।
-          </p>
+        <div className="mt-14 border-t border-white/15 pt-7">
+          <div className="flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
+            <p className="text-sm leading-6 text-gray-400">
+              © {currentYear} {settings.store_name}। সর্বস্বত্ব সংরক্ষিত।
+            </p>
 
-          <p className="text-sm text-gray-400">
-            <span className="text-[#efc66f]">
+            <p className="inline-flex items-center gap-2 text-sm text-gray-400">
               {settings.tagline || "বিশুদ্ধতার বিশ্বস্ত ঠিকানা"}
-            </span>
-          </p>
+            </p>
+          </div>
+
+          <div className="mt-5 flex items-center justify-center gap-1 text-xs text-gray-500">
+            Made with
+            <Heart
+              size={13}
+              className="fill-[#efc66f] text-[#efc66f]"
+              aria-label="ভালোবাসা"
+            />
+            for our customers
+          </div>
         </div>
       </div>
     </footer>

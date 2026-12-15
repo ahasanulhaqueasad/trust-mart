@@ -7,6 +7,7 @@ import {
   MessageCircle,
   ShoppingCart,
   ChevronRight,
+  Phone,
 } from "lucide-react";
 
 import { useCart } from "../../context/useCart";
@@ -34,6 +35,15 @@ const Navbar = () => {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
 
   const { cartCount } = useCart();
+
+  const navLinks = [
+    { name: "হোম", path: "/" },
+    { name: "পণ্যসমূহ", path: "/products" },
+    { name: "আমাদের সম্পর্কে", path: "/about" },
+    { name: "পাইকারি", path: "/paikari" },
+    { name: "পণ্যের উৎস", path: "/source-information" },
+    { name: "যোগাযোগ", path: "/contact" },
+  ];
 
   useEffect(() => {
     let isMounted = true;
@@ -70,24 +80,13 @@ const Navbar = () => {
     };
   }, []);
 
-  const navLinks = [
-    { name: "হোম", path: "/" },
-    { name: "আমাদের সম্পর্কে", path: "/about" },
-    { name: "পণ্যসমূহ", path: "/products" },
-    { name: "পাইকারি", path: "/paikari" },
-    { name: "পণ্যের উৎস", path: "/source-information" },
-    { name: "যোগাযোগ", path: "/contact" },
-  ];
-
-  const whatsappLink = getWhatsAppLink(settings.whatsapp_number);
-
-  const closeMenu = () => setIsOpen(false);
-
   useEffect(() => {
     if (!isOpen) return;
 
     const handleEscape = (event) => {
-      if (event.key === "Escape") closeMenu();
+      if (event.key === "Escape") {
+        setIsOpen(false);
+      }
     };
 
     window.addEventListener("keydown", handleEscape);
@@ -95,27 +94,39 @@ const Navbar = () => {
     return () => window.removeEventListener("keydown", handleEscape);
   }, [isOpen]);
 
+  const closeMenu = () => setIsOpen(false);
+
   const safeCartCount = Math.max(0, Number(cartCount) || 0);
   const displayedCartCount = safeCartCount > 99 ? "99+" : safeCartCount;
 
+  const whatsappLink = getWhatsAppLink(settings.whatsapp_number);
+
+  const phoneDigits = String(settings.support_phone || "").replace(/\D/g, "");
+
+  const phoneLink = phoneDigits
+    ? `tel:${
+        phoneDigits.startsWith("0") ? `+88${phoneDigits}` : `+${phoneDigits}`
+      }`
+    : null;
+
   const desktopLinkClass = ({ isActive }) =>
-    `relative whitespace-nowrap py-2 text-sm font-semibold transition-colors duration-200 ${
-      isActive ? "text-[#176b45]" : "text-gray-600 hover:text-[#176b45]"
+    `relative flex h-full items-center whitespace-nowrap px-1 text-sm font-bold transition-colors duration-200 ${
+      isActive ? "text-[#efc66f]" : "text-white/90 hover:text-[#efc66f]"
     }`;
 
   const mobileLinkClass = ({ isActive }) =>
-    `flex items-center justify-between rounded-xl px-4 py-3.5 text-sm font-semibold transition-colors ${
+    `flex items-center justify-between rounded-xl px-4 py-3.5 text-sm font-semibold transition-all duration-200 ${
       isActive
-        ? "bg-[#eaf5ee] text-[#176b45]"
-        : "text-gray-700 hover:bg-gray-50"
+        ? "bg-[#efc66f]/15 text-[#efc66f]"
+        : "text-white/90 hover:bg-white/10 hover:text-[#efc66f]"
     }`;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/95 shadow-sm backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-[#efc66f]/20 bg-gradient-to-r from-[#102e20] via-[#173f2b] to-[#102e20] shadow-[0_4px_25px_rgba(0,0,0,0.18)]">
       <nav aria-label="প্রধান নেভিগেশন">
         <div className="container mx-auto px-4 lg:px-8">
-          <div className="flex h-[76px] items-center justify-between gap-4">
-            {/* Logo */}
+          <div className="flex h-[76px] items-center justify-between gap-4 lg:h-[84px]">
+            {/* Brand Logo */}
             <Link
               to="/"
               onClick={closeMenu}
@@ -134,12 +145,12 @@ const Navbar = () => {
                   event.currentTarget.onerror = null;
                   event.currentTarget.src = DEFAULT_SETTINGS.logo_url;
                 }}
-                className="h-11 w-52 object-contain object-left sm:w-64"
+                className="h-11 w-44 object-contain object-left sm:h-12 sm:w-56"
               />
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden items-center gap-5 xl:gap-7 lg:flex">
+            <div className="hidden h-full items-center gap-5 lg:flex xl:gap-7">
               {navLinks.map((link) => (
                 <NavLink
                   key={link.path}
@@ -150,10 +161,16 @@ const Navbar = () => {
                   {({ isActive }) => (
                     <>
                       {link.name}
+
                       {isActive && (
                         <motion.span
                           layoutId="navbar-active-indicator"
-                          className="absolute -bottom-[27px] left-0 right-0 h-[3px] rounded-full bg-[#176b45]"
+                          transition={{
+                            type: "spring",
+                            stiffness: 380,
+                            damping: 30,
+                          }}
+                          className="absolute -bottom-[1px] left-0 right-0 h-[3px] rounded-full bg-[#efc66f]"
                         />
                       )}
                     </>
@@ -163,31 +180,37 @@ const Navbar = () => {
             </div>
 
             {/* Desktop Actions */}
-            <div className="hidden items-center gap-3 lg:flex">
-              <Link
-                to="/cart"
-                aria-label={`শপিং কার্ট, ${safeCartCount}টি পণ্য`}
-                className="relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-100 bg-gray-50 text-[#176b45] transition hover:border-[#c9e4d2] hover:bg-[#eaf5ee]"
-              >
-                <ShoppingCart size={20} aria-hidden="true" />
-
-                {safeCartCount > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold text-white">
-                    {displayedCartCount}
-                  </span>
-                )}
-              </Link>
-
-              <a
+            <div className="hidden shrink-0 items-center gap-3 lg:flex">
+              <motion.a
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.97 }}
                 href={whatsappLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp-এ যোগাযোগ করুন"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#176b45] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#105237] hover:shadow-md"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#efc66f]/40 bg-[#efc66f] px-4 text-sm font-bold text-[#173f2b] shadow-sm transition-colors duration-300 hover:bg-white"
               >
-                <MessageCircle size={17} />
-                যোগাযোগ করুন
-              </a>
+                <MessageCircle size={17} aria-hidden="true" />
+                WhatsApp
+              </motion.a>
+
+              <Link
+                to="/cart"
+                aria-label={`শপিং কার্ট, ${safeCartCount}টি পণ্য`}
+                className="group relative inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#efc66f]/30 bg-white/10 px-4 text-sm font-bold text-white transition-all duration-300 hover:border-[#efc66f] hover:bg-[#efc66f] hover:text-[#173f2b]"
+              >
+                <ShoppingCart
+                  size={19}
+                  className="transition-transform group-hover:scale-110"
+                  aria-hidden="true"
+                />
+
+                <span>কার্ট</span>
+
+                <span className="flex min-w-5 items-center justify-center rounded-full bg-[#efc66f] px-1.5 py-0.5 text-[11px] font-extrabold text-[#173f2b] group-hover:bg-[#173f2b] group-hover:text-white">
+                  {displayedCartCount}
+                </span>
+              </Link>
             </div>
 
             {/* Mobile Actions */}
@@ -196,26 +219,22 @@ const Navbar = () => {
                 to="/cart"
                 onClick={closeMenu}
                 aria-label={`শপিং কার্ট, ${safeCartCount}টি পণ্য`}
-                className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[#eaf5ee] text-[#176b45]"
+                className="relative flex h-10 items-center gap-2 rounded-full border border-[#efc66f]/30 bg-white/10 px-3 text-white transition hover:bg-[#efc66f] hover:text-[#173f2b]"
               >
-                <ShoppingCart size={21} />
+                <ShoppingCart size={19} aria-hidden="true" />
 
-                {safeCartCount > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold text-white">
-                    {displayedCartCount}
-                  </span>
-                )}
+                <span className="text-xs font-bold">{displayedCartCount}</span>
               </Link>
 
               <button
                 type="button"
                 onClick={() => setIsOpen((previous) => !previous)}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-50 text-[#176b45] transition hover:bg-[#eaf5ee]"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-[#efc66f] hover:text-[#173f2b]"
                 aria-label={isOpen ? "মেনু বন্ধ করুন" : "মেনু খুলুন"}
                 aria-expanded={isOpen}
                 aria-controls="mobile-navigation"
               >
-                {isOpen ? <X size={24} /> : <Menu size={24} />}
+                {isOpen ? <X size={23} /> : <Menu size={23} />}
               </button>
             </div>
           </div>
@@ -228,12 +247,12 @@ const Navbar = () => {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.22 }}
+                transition={{ duration: 0.25 }}
                 className="overflow-hidden lg:hidden"
               >
-                <div className="border-t border-gray-100 py-4">
+                <div className="border-t border-white/10 py-4">
                   <div className="mb-3 px-4">
-                    <p className="text-xs font-bold uppercase tracking-wider text-gray-400">
+                    <p className="text-xs font-bold uppercase tracking-[2px] text-[#efc66f]/80">
                       প্রধান মেনু
                     </p>
                   </div>
@@ -249,12 +268,14 @@ const Navbar = () => {
                       >
                         {({ isActive }) => (
                           <>
-                            {link.name}
+                            <span>{link.name}</span>
+
                             <ChevronRight
                               size={17}
                               className={
-                                isActive ? "text-[#176b45]" : "text-gray-300"
+                                isActive ? "text-[#efc66f]" : "text-white/40"
                               }
+                              aria-hidden="true"
                             />
                           </>
                         )}
@@ -262,16 +283,29 @@ const Navbar = () => {
                     ))}
                   </div>
 
-                  <a
-                    href={whatsappLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="WhatsApp-এ যোগাযোগ করুন"
-                    className="mt-4 flex h-12 items-center justify-center gap-2 rounded-xl bg-[#176b45] font-bold text-white transition hover:bg-[#105237]"
-                  >
-                    <MessageCircle size={18} />
-                    WhatsApp-এ যোগাযোগ করুন
-                  </a>
+                  <div className="mt-4 grid grid-cols-1 gap-3 px-2">
+                    <a
+                      href={whatsappLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="WhatsApp-এ যোগাযোগ করুন"
+                      className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#efc66f] font-bold text-[#173f2b] transition hover:bg-white"
+                    >
+                      <MessageCircle size={19} aria-hidden="true" />
+                      WhatsApp-এ যোগাযোগ করুন
+                    </a>
+
+                    {phoneLink && (
+                      <a
+                        href={phoneLink}
+                        aria-label={`${settings.support_phone} নম্বরে ফোন করুন`}
+                        className="flex h-12 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 font-semibold text-white transition hover:border-[#efc66f] hover:text-[#efc66f]"
+                      >
+                        <Phone size={18} aria-hidden="true" />
+                        {settings.support_phone}
+                      </a>
+                    )}
+                  </div>
                 </div>
               </motion.div>
             )}

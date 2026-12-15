@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { MessageCircle, HeartHandshake, Star } from "lucide-react";
+import { MessageCircle, HeartHandshake, Star, Sparkles } from "lucide-react";
 
 const Testimonials = () => {
   const feedbackMessage = "ট্রাস্ট মার্ট সম্পর্কে আমার মতামত জানাতে চাই।";
@@ -9,50 +9,76 @@ const Testimonials = () => {
   )}`;
 
   return (
-    <section className="py-20 lg:py-28 bg-white" aria-label="গ্রাহকের মতামত">
+    <section
+      className="relative overflow-hidden bg-white py-20 lg:py-28"
+      aria-label="গ্রাহকের মতামত"
+    >
       <div className="container mx-auto px-4 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
-          className="relative overflow-hidden bg-[#173f2b] rounded-[32px] px-6 py-14 md:px-12 md:py-20 text-center"
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.65 }}
+          className="relative overflow-hidden rounded-[2rem] border border-[#d9bd78]/30 bg-gradient-to-br from-[#173f2b] via-[#1d5638] to-[#102e20] px-6 py-16 text-center shadow-2xl shadow-[#173f2b]/15 md:px-12 md:py-20"
         >
-          {/* Decorative Elements */}
+          {/* Decorative Background */}
           <div
-            className="absolute -top-20 -left-20 w-64 h-64 bg-[#efc66f]/10 rounded-full blur-3xl"
+            className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-[#efc66f]/15 blur-3xl"
             aria-hidden="true"
           />
 
           <div
-            className="absolute -bottom-20 -right-20 w-64 h-64 bg-white/10 rounded-full blur-3xl"
+            className="pointer-events-none absolute -bottom-24 -right-20 h-80 w-80 rounded-full bg-white/10 blur-3xl"
             aria-hidden="true"
           />
 
-          <div className="relative z-10 max-w-3xl mx-auto">
+          <div
+            className="pointer-events-none absolute right-10 top-10 hidden text-[#efc66f]/20 md:block"
+            aria-hidden="true"
+          >
+            <Sparkles size={75} />
+          </div>
+
+          <div
+            className="pointer-events-none absolute bottom-10 left-10 hidden text-[#efc66f]/15 md:block"
+            aria-hidden="true"
+          >
+            <Star size={65} />
+          </div>
+
+          <div className="relative z-10 mx-auto max-w-3xl">
             {/* Icon */}
-            <div className="flex justify-center mb-7">
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              whileInView={{ scale: 1, opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.15 }}
+              className="mb-7 flex justify-center"
+            >
               <div
-                className="w-20 h-20 rounded-2xl bg-[#efc66f] flex items-center justify-center"
+                className="flex h-20 w-20 items-center justify-center rounded-3xl border border-[#efc66f]/50 bg-[#efc66f] shadow-xl shadow-black/10"
                 aria-hidden="true"
               >
-                <HeartHandshake size={38} className="text-[#173f2b]" />
+                <HeartHandshake size={39} className="text-[#173f2b]" />
               </div>
-            </div>
+            </motion.div>
 
-            {/* Heading */}
-            <span className="inline-block text-sm font-semibold text-[#efc66f] bg-white/10 px-5 py-2 rounded-full mb-5">
+            {/* Label */}
+            <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#efc66f]/30 bg-white/10 px-5 py-2 text-sm font-semibold text-[#efc66f] backdrop-blur-sm">
+              <Sparkles size={15} aria-hidden="true" />
               আপনার মতামত আমাদের কাছে গুরুত্বপূর্ণ
             </span>
 
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white leading-tight">
+            {/* Heading */}
+            <h2 className="text-3xl font-bold leading-tight text-white md:text-4xl lg:text-5xl">
               আপনার অভিজ্ঞতা
-              <span className="block text-[#efc66f] mt-2">
+              <span className="mt-2 block text-[#efc66f]">
                 আমাদের অনুপ্রেরণা
               </span>
             </h2>
 
-            <p className="text-gray-200 text-base md:text-lg leading-8 mt-6 max-w-2xl mx-auto">
+            {/* Description */}
+            <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-gray-200 md:text-lg">
               ট্রাস্ট মার্ট থেকে কেনাকাটার পর আপনার অভিজ্ঞতা ও মতামত আমাদের
               সঙ্গে শেয়ার করুন। আপনার পরামর্শ আমাদের সেবার মান উন্নত করতে
               সাহায্য করবে।
@@ -60,7 +86,7 @@ const Testimonials = () => {
 
             {/* Decorative Stars */}
             <div
-              className="flex justify-center gap-2 mt-8 mb-8"
+              className="mb-9 mt-8 flex justify-center gap-2"
               aria-hidden="true"
             >
               {[1, 2, 3, 4, 5].map((item) => (
@@ -75,17 +101,26 @@ const Testimonials = () => {
 
             {/* WhatsApp Feedback */}
             <motion.a
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.96 }}
+              whileHover={{ scale: 1.04, y: -3 }}
+              whileTap={{ scale: 0.97 }}
               href={feedbackUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="WhatsApp-এ Trust Mart-কে আপনার মতামত জানান (নতুন ট্যাবে খুলবে)"
-              className="inline-flex items-center justify-center gap-3 bg-[#efc66f] hover:bg-white text-[#173f2b] px-8 py-4 rounded-full font-bold transition-colors duration-300"
+              className="group inline-flex items-center justify-center gap-3 rounded-full bg-[#efc66f] px-8 py-4 font-bold text-[#173f2b] shadow-xl shadow-black/10 transition-colors duration-300 hover:bg-white"
             >
-              <MessageCircle size={21} aria-hidden="true" />
+              <MessageCircle
+                size={21}
+                className="transition-transform duration-300 group-hover:rotate-12"
+                aria-hidden="true"
+              />
               আপনার মতামত জানান
             </motion.a>
+
+            {/* Bottom Note */}
+            <p className="mt-6 text-xs font-medium tracking-wide text-white/60">
+              আপনার প্রতিটি পরামর্শ আমাদের কাছে মূল্যবান
+            </p>
           </div>
         </motion.div>
       </div>

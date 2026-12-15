@@ -15,16 +15,8 @@ const ProductBenefits = () => {
   const [activeTab, setActiveTab] = useState("honey");
 
   const tabs = [
-    {
-      id: "honey",
-      label: "মধু ও কালোজিরা",
-      icon: "🍯",
-    },
-    {
-      id: "ghee",
-      label: "দেশি ঘি",
-      icon: "🧈",
-    },
+    { id: "honey", label: "মধু ও কালোজিরা", icon: "🍯" },
+    { id: "ghee", label: "দেশি ঘি", icon: "🧈" },
   ];
 
   const honeyBenefits = [
@@ -106,10 +98,20 @@ const ProductBenefits = () => {
 
   return (
     <section
-      className="py-20 lg:py-28 bg-[#f5f6ef]"
+      className="relative overflow-hidden py-20 lg:py-28 bg-[#f5f6ef]"
       aria-label="মধু, কালোজিরা ও ঘি সম্পর্কে তথ্য"
     >
-      <div className="container mx-auto px-4 lg:px-8">
+      {/* Decorative Background */}
+      <div
+        className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-[#d6ad55]/10 blur-3xl"
+        aria-hidden="true"
+      />
+      <div
+        className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full bg-[#1d5638]/5 blur-3xl"
+        aria-hidden="true"
+      />
+
+      <div className="relative container mx-auto px-4 lg:px-8">
         {/* Section Heading */}
         <motion.div
           initial={{ opacity: 0, y: 25 }}
@@ -118,18 +120,25 @@ const ProductBenefits = () => {
           transition={{ duration: 0.6 }}
           className="text-center max-w-3xl mx-auto mb-12"
         >
-          <span className="inline-block text-[#1d5638] font-semibold text-sm mb-3">
+          <span className="inline-flex items-center gap-2 text-xs md:text-sm font-bold tracking-wide text-[#1d5638] bg-[#d6ad55]/15 border border-[#d6ad55]/30 px-5 py-2 rounded-full mb-5">
+            <Sparkles size={15} className="text-[#b8892d]" />
             ইসলাম ও পুষ্টির আলোকে
           </span>
 
-          <h2 className="text-3xl md:text-4xl font-bold text-[#173f2b]">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-[#173f2b] leading-tight">
             আমাদের পণ্য সম্পর্কে জানুন
           </h2>
 
-          <p className="text-gray-600 mt-4 leading-8">
+          <p className="text-gray-600 mt-5 text-base md:text-lg leading-8">
             পবিত্র কুরআন, সহিহ হাদিস ও পুষ্টিবিষয়ক তথ্যের আলোকে মধু, কালোজিরা ও
             ঘি সম্পর্কে বিস্তারিত জানুন।
           </p>
+
+          <div className="mt-6 flex items-center justify-center gap-2">
+            <span className="w-10 h-[3px] rounded-full bg-[#c99b3b]" />
+            <span className="w-3 h-[3px] rounded-full bg-[#173f2b]" />
+            <span className="w-6 h-[3px] rounded-full bg-[#c99b3b]" />
+          </div>
         </motion.div>
 
         {/* Category Tabs */}
@@ -144,13 +153,13 @@ const ProductBenefits = () => {
               type="button"
               onClick={() => setActiveTab(tab.id)}
               aria-pressed={activeTab === tab.id}
-              className={`flex items-center gap-2 px-6 py-3 rounded-full font-semibold transition-all duration-300 ${
+              className={`flex items-center gap-3 px-6 py-3.5 rounded-2xl font-bold border transition-all duration-300 ${
                 activeTab === tab.id
-                  ? "bg-[#173f2b] text-white shadow-lg"
-                  : "bg-white text-gray-600 hover:bg-[#efc66f] hover:text-[#173f2b]"
+                  ? "bg-[#173f2b] text-white border-[#173f2b] shadow-lg shadow-[#173f2b]/20"
+                  : "bg-white text-gray-600 border-gray-200 hover:border-[#c99b3b] hover:text-[#173f2b]"
               }`}
             >
-              <span className="text-xl" aria-hidden="true">
+              <span className="text-2xl" aria-hidden="true">
                 {tab.icon}
               </span>
               {tab.label}
@@ -168,23 +177,27 @@ const ProductBenefits = () => {
             transition={{ duration: 0.35 }}
             className="max-w-5xl mx-auto"
           >
-            <div className="bg-white rounded-3xl shadow-xl overflow-hidden border border-[#e7e9e3]">
+            <div className="bg-white rounded-3xl shadow-xl overflow-hidden border border-[#d6ad55]/20">
               {/* Content Header */}
-              <div className="bg-[#173f2b] px-6 py-10 md:px-12 md:py-12 text-center relative overflow-hidden">
+              <div className="bg-gradient-to-br from-[#173f2b] via-[#1d5638] to-[#102e20] px-6 py-12 md:px-12 md:py-14 text-center relative overflow-hidden">
                 <div
                   className="absolute -top-20 -right-20 w-64 h-64 bg-[#efc66f]/10 rounded-full blur-3xl"
+                  aria-hidden="true"
+                />
+                <div
+                  className="absolute -bottom-28 -left-20 w-64 h-64 bg-white/5 rounded-full blur-3xl"
                   aria-hidden="true"
                 />
 
                 <div className="relative z-10">
                   <div
-                    className="w-16 h-16 rounded-2xl bg-[#efc66f] flex items-center justify-center mx-auto mb-5 text-3xl"
+                    className="w-20 h-20 rounded-3xl bg-[#efc66f] flex items-center justify-center mx-auto mb-6 text-4xl shadow-xl shadow-black/10"
                     aria-hidden="true"
                   >
                     {isHoney ? "🍯" : "🧈"}
                   </div>
 
-                  <h3 className="text-2xl md:text-3xl font-bold text-white">
+                  <h3 className="text-2xl md:text-3xl font-extrabold text-white">
                     {isHoney
                       ? "মধু ও কালোজিরা আমাদের কেন খাওয়া উচিত?"
                       : "ঘি আমাদের কেন খাওয়া উচিত?"}
@@ -195,20 +208,24 @@ const ProductBenefits = () => {
                       ? "পবিত্র আল-কুরআন ও সহিহ হাদিসের আলোকে মধু ও কালোজিরার মর্যাদা ও উপকারিতা জানুন।"
                       : "পবিত্র আল-কুরআন ও ইসলামের আলোকে ঘির গুরুত্ব এবং পুষ্টিগুণ সম্পর্কে জানুন।"}
                   </p>
+
+                  <div className="w-16 h-1 rounded-full bg-[#efc66f] mx-auto mt-6" />
                 </div>
               </div>
 
-              <div className="p-6 md:p-12">
+              <div className="p-5 sm:p-7 md:p-12">
                 {/* Religious Reference */}
-                <div className="bg-[#f5f6ef] rounded-2xl p-6 md:p-9 border-l-4 border-[#efc66f]">
+                <div className="bg-[#f5f6ef] rounded-2xl p-6 md:p-9 border border-[#d6ad55]/30 border-l-4 border-l-[#c99b3b]">
                   <div className="flex items-center gap-3 mb-6">
-                    <BookOpen
-                      size={25}
-                      className="text-[#173f2b]"
-                      aria-hidden="true"
-                    />
+                    <div className="w-11 h-11 rounded-xl bg-[#173f2b] flex items-center justify-center">
+                      <BookOpen
+                        size={23}
+                        className="text-[#efc66f]"
+                        aria-hidden="true"
+                      />
+                    </div>
 
-                    <h4 className="text-xl font-bold text-[#173f2b]">
+                    <h4 className="text-lg md:text-xl font-bold text-[#173f2b]">
                       {isHoney
                         ? "পবিত্র কুরআন ও সহিহ হাদিসের বাণী"
                         : "পবিত্র আল-কুরআনে দুধ সম্পর্কে"}
@@ -217,7 +234,6 @@ const ProductBenefits = () => {
 
                   {isHoney ? (
                     <div className="space-y-8">
-                      {/* Honey Quran */}
                       <div>
                         <h5 className="font-bold text-[#1d5638] mb-3">
                           ১. মধু সম্পর্কে পবিত্র আল-কুরআনের বাণী
@@ -261,7 +277,6 @@ const ProductBenefits = () => {
 
                       <div className="border-t border-gray-200" />
 
-                      {/* Black Seed Hadith */}
                       <div>
                         <h5 className="font-bold text-[#1d5638] mb-4">
                           ২. কালোজিরা সম্পর্কে রাসূলুল্লাহ (সা.)-এর বাণী
@@ -271,7 +286,7 @@ const ProductBenefits = () => {
                           হযরত আবু হুরায়রা (রা.) থেকে বর্ণিত।
                         </p>
 
-                        <div className="bg-white rounded-xl p-5 text-center">
+                        <div className="bg-white rounded-xl p-5 text-center border border-[#d6ad55]/20">
                           <p
                             dir="rtl"
                             lang="ar"
@@ -301,7 +316,7 @@ const ProductBenefits = () => {
                         সূরা আন-নাহল, আয়াত ৬৬
                       </h5>
 
-                      <div className="bg-white rounded-xl p-5 mb-5">
+                      <div className="bg-white rounded-xl p-5 mb-5 border border-[#d6ad55]/20">
                         <p
                           dir="rtl"
                           lang="ar"
@@ -327,7 +342,7 @@ const ProductBenefits = () => {
                         — সূরা আন-নাহল: ৬৬ (অর্থানুবাদ)
                       </p>
 
-                      <div className="mt-6 bg-white rounded-xl p-5">
+                      <div className="mt-6 bg-white rounded-xl p-5 border border-gray-100">
                         <p className="text-gray-600 leading-8 text-sm">
                           পবিত্র কুরআনে সরাসরি ঘি খাওয়ার বিষয়ে নির্দিষ্ট কোনো
                           আয়াত নেই। তবে এই আয়াতে দুধের নেয়ামতের কথা উল্লেখ করা
@@ -339,13 +354,13 @@ const ProductBenefits = () => {
                 </div>
 
                 {/* Benefits */}
-                <div className="mt-12">
-                  <div className="text-center mb-8">
-                    <p className="text-[#1d5638] font-semibold mb-2">
+                <div className="mt-14">
+                  <div className="text-center mb-9">
+                    <p className="text-[#b8892d] font-bold text-sm mb-3">
                       {isHoney ? "মধু ও কালোজিরার উপকারিতা" : "ঘির পুষ্টিগুণ"}
                     </p>
 
-                    <h4 className="text-2xl md:text-3xl font-bold text-[#173f2b]">
+                    <h4 className="text-2xl md:text-3xl font-extrabold text-[#173f2b]">
                       {isHoney ? "মধু ও কালোজিরা কেন খাবেন?" : "ঘি কেন খাবেন?"}
                     </h4>
                   </div>
@@ -363,13 +378,16 @@ const ProductBenefits = () => {
                             duration: 0.4,
                             delay: index * 0.07,
                           }}
-                          className="flex gap-4 p-5 rounded-2xl bg-[#f5f6ef] hover:bg-[#efc66f]/15 transition-colors"
+                          className="group flex gap-4 p-5 rounded-2xl bg-[#f8f9f4] border border-transparent hover:border-[#d6ad55]/40 hover:bg-[#fffdf7] hover:shadow-lg transition-all duration-300"
                         >
                           <div
-                            className="w-12 h-12 shrink-0 rounded-xl bg-[#173f2b] flex items-center justify-center"
+                            className="w-12 h-12 shrink-0 rounded-xl bg-[#173f2b] flex items-center justify-center group-hover:bg-[#c99b3b] transition-colors duration-300"
                             aria-hidden="true"
                           >
-                            <Icon size={23} className="text-[#efc66f]" />
+                            <Icon
+                              size={23}
+                              className="text-[#efc66f] group-hover:text-white transition-colors"
+                            />
                           </div>
 
                           <div>
@@ -389,7 +407,7 @@ const ProductBenefits = () => {
 
                 {/* Ghee Selection Tips */}
                 {!isHoney && (
-                  <div className="mt-10 bg-[#f5f6ef] rounded-2xl p-6">
+                  <div className="mt-10 bg-[#f5f6ef] rounded-2xl p-6 border border-[#d6ad55]/30">
                     <h4 className="text-lg font-bold text-[#173f2b] mb-5">
                       খাঁটি ঘি কেন বেছে নেবেন?
                     </h4>
@@ -406,8 +424,8 @@ const ProductBenefits = () => {
                 )}
 
                 {/* Trust Mart Message */}
-                <div className="mt-12 text-center">
-                  <h4 className="text-2xl font-bold text-[#173f2b] mb-4">
+                <div className="mt-14 text-center">
+                  <h4 className="text-2xl font-extrabold text-[#173f2b] mb-4">
                     Trust Mart-এর পক্ষ থেকে
                   </h4>
 
@@ -417,8 +435,8 @@ const ProductBenefits = () => {
                     কেনার আগে পণ্যের মান ও উৎস সম্পর্কে সচেতন থাকুন।
                   </p>
 
-                  <div className="mt-7 inline-block bg-[#173f2b] px-8 py-5 rounded-2xl">
-                    <p className="text-[#efc66f] text-xl md:text-2xl font-bold">
+                  <div className="mt-7 inline-block bg-gradient-to-br from-[#173f2b] to-[#102e20] px-10 py-6 rounded-2xl shadow-lg">
+                    <p className="text-[#efc66f] text-2xl font-extrabold">
                       Trust Mart
                     </p>
 
@@ -426,7 +444,9 @@ const ProductBenefits = () => {
                       Pure Trust, Better Life.
                     </p>
 
-                    <p className="text-gray-300 text-sm mt-2">
+                    <div className="w-10 h-1 rounded-full bg-[#c99b3b] mx-auto my-3" />
+
+                    <p className="text-gray-300 text-sm">
                       বিশুদ্ধতার বিশ্বস্ত ঠিকানা
                     </p>
                   </div>
