@@ -13,11 +13,25 @@ import {
   ShieldCheck,
   LoaderCircle,
   AlertCircle,
+  Star,
+  Send,
+  User,
+  CalendarDays,
 } from "lucide-react";
 
 import SEO from "../components/common/SEO";
 import { supabase } from "../lib/supabase";
 import CartContext from "../context/cartContext";
+
+const formatDate = (value) => {
+  if (!value) return "—";
+
+  return new Date(value).toLocaleDateString("bn-BD", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+};
 
 const ProductDetails = () => {
   const { id } = useParams();
@@ -29,6 +43,17 @@ const ProductDetails = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [added, setAdded] = useState(false);
+
+  // Review states
+  const [reviews, setReviews] = useState([]);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [reviewName, setReviewName] = useState("");
+  const [reviewPhone, setReviewPhone] = useState("");
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [reviewError, setReviewError] = useState("");
+  const [reviewSuccess, setReviewSuccess] = useState("");
 
   useEffect(() => {
     let isMounted = true;
@@ -80,6 +105,46 @@ const ProductDetails = () => {
     };
   }, [id]);
 
+  // Load approved reviews for this product
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchReviews = async () => {
+      setReviewsLoading(true);
+
+      try {
+        const { data, error: fetchError } = await supabase
+          .from("reviews")
+          .select("*")
+          .eq("product_id", id)
+          .eq("is_approved", true)
+          .order("created_at", { ascending: false });
+
+        if (fetchError) throw fetchError;
+
+        if (isMounted) {
+          setReviews(data || []);
+        }
+      } catch (err) {
+        console.error("Product reviews loading failed:", err);
+
+        if (isMounted) {
+          setReviews([]);
+        }
+      } finally {
+        if (isMounted) {
+          setReviewsLoading(false);
+        }
+      }
+    };
+
+    fetchReviews();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [id]);
+
   useEffect(() => {
     if (!added) return;
 
@@ -108,6 +173,68 @@ const ProductDetails = () => {
 
     addToCart(product, quantity);
     setAdded(true);
+  };
+
+  const handleReviewSubmit = async (event) => {
+    event.preventDefault();
+
+    if (!product) return;
+
+    const name = reviewName.trim();
+    const phone = reviewPhone.trim();
+    const comment = reviewComment.trim();
+
+    if (!name || !comment) {
+      setReviewError("আপনার নাম এবং Review লিখুন।");
+      return;
+    }
+
+    if (name.length > 100) {
+      setReviewError("নাম ১০০ অক্ষরের মধ্যে লিখুন।");
+      return;
+    }
+
+    if (phone.length > 30) {
+      setReviewError("ফোন নম্বর সঠিকভাবে লিখুন।");
+      return;
+    }
+
+    if (comment.length < 5 || comment.length > 2000) {
+      setReviewError("Review ৫ থেকে ২০০০ অক্ষরের মধ্যে লিখুন।");
+      return;
+    }
+
+    setReviewSubmitting(true);
+    setReviewError("");
+    setReviewSuccess("");
+
+    try {
+      const { error: insertError } = await supabase.from("reviews").insert({
+        product_id: product.id,
+        customer_name: name,
+        customer_phone: phone || null,
+        rating: reviewRating,
+        comment,
+        is_approved: false,
+      });
+
+      if (insertError) throw insertError;
+
+      setReviewName("");
+      setReviewPhone("");
+      setReviewRating(5);
+      setReviewComment("");
+      setReviewSuccess(
+        "আপনার Review জমা হয়েছে। Admin অনুমোদন করলে ওয়েবসাইটে প্রকাশিত হবে।",
+      );
+    } catch (err) {
+      console.error("Review submission failed:", err);
+      setReviewError(
+        err.message || "Review জমা দেওয়া যায়নি। আবার চেষ্টা করুন।",
+      );
+    } finally {
+      setReviewSubmitting(false);
+    }
   };
 
   const orderMessage = product
@@ -329,6 +456,249 @@ const ProductDetails = () => {
               </div>
             </motion.div>
           </div>
+
+          {/* Customer Reviews */}
+          <section className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-2">
+            {/* Review Form */}
+            <div className="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm md:p-8">
+              <div className="mb-6">
+                <span className="text-sm font-semibold text-[#1d5638]">
+                  CUSTOMER FEEDBACK
+                </span>
+                <h2 className="mt-2 text-2xl font-bold text-[#173f2b]">
+                  আপনার অভিজ্ঞতা জানান
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-gray-500">
+                  এই পণ্য সম্পর্কে আপনার মতামত ও Rating আমাদের সঙ্গে শেয়ার করুন।
+                </p>
+              </div>
+
+              {reviewError && (
+                <div
+                  role="alert"
+                  className="mb-5 flex gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                >
+                  <AlertCircle size={18} className="shrink-0" />
+                  {reviewError}
+                </div>
+              )}
+
+              {reviewSuccess && (
+                <div
+                  role="status"
+                  className="mb-5 flex gap-2 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-700"
+                >
+                  <Check size={18} className="shrink-0" />
+                  {reviewSuccess}
+                </div>
+              )}
+
+              <form onSubmit={handleReviewSubmit} className="space-y-5">
+                <div>
+                  <label
+                    htmlFor="review-name"
+                    className="mb-2 block text-sm font-semibold text-gray-700"
+                  >
+                    আপনার নাম *
+                  </label>
+                  <input
+                    id="review-name"
+                    type="text"
+                    value={reviewName}
+                    onChange={(event) => setReviewName(event.target.value)}
+                    placeholder="আপনার নাম লিখুন"
+                    maxLength={100}
+                    required
+                    className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[#1d5638] focus:ring-2 focus:ring-green-100"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="review-phone"
+                    className="mb-2 block text-sm font-semibold text-gray-700"
+                  >
+                    ফোন নম্বর
+                  </label>
+                  <input
+                    id="review-phone"
+                    type="tel"
+                    value={reviewPhone}
+                    onChange={(event) => setReviewPhone(event.target.value)}
+                    placeholder="01XXXXXXXXX"
+                    maxLength={30}
+                    className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[#1d5638] focus:ring-2 focus:ring-green-100"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-3 block text-sm font-semibold text-gray-700">
+                    আপনার Rating *
+                  </label>
+
+                  <div className="flex items-center gap-2">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => setReviewRating(star)}
+                        aria-label={`${star} স্টার`}
+                        aria-pressed={reviewRating === star}
+                        className="rounded-md p-1 transition hover:scale-110"
+                      >
+                        <Star
+                          size={30}
+                          fill={star <= reviewRating ? "currentColor" : "none"}
+                          className={
+                            star <= reviewRating
+                              ? "text-yellow-400"
+                              : "text-gray-300"
+                          }
+                        />
+                      </button>
+                    ))}
+
+                    <span className="ml-2 text-sm font-semibold text-gray-600">
+                      {reviewRating}/5
+                    </span>
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="review-comment"
+                    className="mb-2 block text-sm font-semibold text-gray-700"
+                  >
+                    আপনার Review *
+                  </label>
+                  <textarea
+                    id="review-comment"
+                    value={reviewComment}
+                    onChange={(event) => setReviewComment(event.target.value)}
+                    placeholder="পণ্যটি কেমন লেগেছে লিখুন..."
+                    rows={5}
+                    minLength={5}
+                    maxLength={2000}
+                    required
+                    className="w-full resize-y rounded-xl border border-gray-200 px-4 py-3 text-sm leading-6 outline-none transition focus:border-[#1d5638] focus:ring-2 focus:ring-green-100"
+                  />
+                  <p className="mt-1 text-right text-xs text-gray-400">
+                    {reviewComment.length}/2000
+                  </p>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={reviewSubmitting}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d5638] px-5 py-4 font-bold text-white transition hover:bg-[#173f2b] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {reviewSubmitting ? (
+                    <>
+                      <LoaderCircle size={19} className="animate-spin" />
+                      জমা হচ্ছে...
+                    </>
+                  ) : (
+                    <>
+                      <Send size={18} />
+                      Review জমা দিন
+                    </>
+                  )}
+                </button>
+
+                <p className="text-center text-xs leading-5 text-gray-400">
+                  আপনার Review Admin যাচাই করার পর ওয়েবসাইটে প্রকাশিত হবে।
+                </p>
+              </form>
+            </div>
+
+            {/* Approved Reviews List */}
+            <div className="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm md:p-8">
+              <div className="mb-6 flex items-center justify-between gap-3">
+                <div>
+                  <span className="text-sm font-semibold text-[#1d5638]">
+                    CUSTOMER REVIEWS
+                  </span>
+                  <h2 className="mt-2 text-2xl font-bold text-[#173f2b]">
+                    গ্রাহকদের মতামত
+                  </h2>
+                </div>
+
+                <div className="rounded-xl bg-green-50 px-3 py-2 text-sm font-bold text-[#1d5638]">
+                  {reviews.length.toLocaleString("bn-BD")} Reviews
+                </div>
+              </div>
+
+              {reviewsLoading ? (
+                <div className="flex min-h-48 items-center justify-center gap-3 text-gray-500">
+                  <LoaderCircle
+                    size={23}
+                    className="animate-spin text-[#1d5638]"
+                  />
+                  Review লোড হচ্ছে...
+                </div>
+              ) : reviews.length === 0 ? (
+                <div className="flex min-h-48 flex-col items-center justify-center rounded-2xl bg-[#f8faf7] px-5 text-center">
+                  <MessageCircle size={38} className="mb-3 text-gray-300" />
+                  <h3 className="font-bold text-gray-700">
+                    এখনো কোনো Review নেই
+                  </h3>
+                  <p className="mt-2 text-sm text-gray-500">
+                    এই পণ্যের প্রথম Review আপনিই দিতে পারেন।
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {reviews.map((review) => (
+                    <article
+                      key={review.id}
+                      className="rounded-2xl border border-gray-100 p-5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-50 text-[#1d5638]">
+                            <User size={19} />
+                          </div>
+
+                          <div>
+                            <h3 className="font-bold text-gray-800">
+                              {review.customer_name}
+                            </h3>
+                            <p className="mt-1 flex items-center gap-1 text-xs text-gray-400">
+                              <CalendarDays size={13} />
+                              {formatDate(review.created_at)}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1">
+                          {Array.from({ length: 5 }).map((_, index) => (
+                            <Star
+                              key={index}
+                              size={15}
+                              fill={
+                                index < Number(review.rating)
+                                  ? "currentColor"
+                                  : "none"
+                              }
+                              className={
+                                index < Number(review.rating)
+                                  ? "text-yellow-400"
+                                  : "text-gray-300"
+                              }
+                            />
+                          ))}
+                        </div>
+                      </div>
+
+                      <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-7 text-gray-600">
+                        {review.comment}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
         </div>
       </section>
     </>
