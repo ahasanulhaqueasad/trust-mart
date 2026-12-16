@@ -12,9 +12,14 @@ import {
   CheckCircle,
   AlertCircle,
   FolderOpen,
+  Upload,
+  ImagePlus,
 } from "lucide-react";
 
 import { supabase } from "../lib/supabase";
+
+const STORAGE_BUCKET = "products";
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
 const emptyForm = {
   name: "",
@@ -32,6 +37,33 @@ const createSlug = (value) =>
     .replace(/[^\w\u0980-\u09FF-]/g, "")
     .replace(/-+/g, "-");
 
+const getStoragePath = (imageUrl) => {
+  if (!imageUrl) return null;
+
+  try {
+    const url = new URL(imageUrl);
+    const marker = `/storage/v1/object/public/${STORAGE_BUCKET}/`;
+
+    if (!url.pathname.includes(marker)) return null;
+
+    return decodeURIComponent(url.pathname.split(marker)[1]);
+  } catch {
+    return null;
+  }
+};
+
+const removeStorageImage = async (imageUrl) => {
+  const path = getStoragePath(imageUrl);
+
+  if (!path) return;
+
+  const { error } = await supabase.storage.from(STORAGE_BUCKET).remove([path]);
+
+  if (error) {
+    console.error("Category image cleanup failed:", error);
+  }
+};
+
 const AdminCategories = () => {
   const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState("");
@@ -39,10 +71,25 @@ const AdminCategories = () => {
   const [saving, setSaving] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
+
   const [form, setForm] = useState(emptyForm);
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
+  const [removeCurrentImage, setRemoveCurrentImage] = useState(false);
+
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
+  // Temporary preview cleanup
+  useEffect(() => {
+    return () => {
+      if (imagePreview.startsWith("blob:")) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
+
+  // Load categories
   const loadCategories = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -56,6 +103,7 @@ const AdminCategories = () => {
           .from("categories")
           .select("*")
           .order("created_at", { ascending: false }),
+
         supabase.from("products").select("id, category_slug"),
       ]);
 
@@ -66,6 +114,7 @@ const AdminCategories = () => {
 
       (productData || []).forEach((product) => {
         const slug = product.category_slug;
+
         if (slug) {
           counts[slug] = (counts[slug] || 0) + 1;
         }
@@ -78,6 +127,7 @@ const AdminCategories = () => {
 
       setCategories(formattedCategories);
     } catch (err) {
+      console.error("Categories loading failed:", err);
       setError(err.message || "ক্যাটাগরি লোড করা যায়নি।");
     } finally {
       setLoading(false);
@@ -96,6 +146,7 @@ const AdminCategories = () => {
     };
   }, [loadCategories]);
 
+  // Search
   const filteredCategories = useMemo(() => {
     const keyword = search.trim().toLowerCase();
 
@@ -117,16 +168,27 @@ const AdminCategories = () => {
     0,
   );
 
+  // Reset image selection
+  const resetImageSelection = () => {
+    setSelectedImage(null);
+    setImagePreview("");
+    setRemoveCurrentImage(false);
+  };
+
+  // Add category modal
   const openAddModal = () => {
     setEditingCategory(null);
     setForm(emptyForm);
+    resetImageSelection();
     setMessage("");
     setError("");
     setModalOpen(true);
   };
 
+  // Edit category modal
   const openEditModal = (category) => {
     setEditingCategory(category);
+
     setForm({
       name: category.name || "",
       slug: category.slug || "",
@@ -134,20 +196,28 @@ const AdminCategories = () => {
       image: category.image || "",
       is_active: category.is_active ?? true,
     });
+
+    setSelectedImage(null);
+    setImagePreview(category.image || "");
+    setRemoveCurrentImage(false);
+
     setMessage("");
     setError("");
     setModalOpen(true);
   };
 
+  // Close modal
   const closeModal = () => {
     if (saving) return;
 
     setModalOpen(false);
     setEditingCategory(null);
     setForm(emptyForm);
+    resetImageSelection();
     setError("");
   };
 
+  // Category name
   const handleNameChange = (value) => {
     setForm((previous) => ({
       ...previous,
@@ -156,6 +226,89 @@ const AdminCategories = () => {
     }));
   };
 
+  // Select image
+  const handleImageChange = (event) => {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    setError("");
+    setMessage("");
+
+    if (!file.type.startsWith("image/")) {
+      setError("শুধুমাত্র Image File নির্বাচন করুন।");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE) {
+      setError("ছবির সাইজ সর্বোচ্চ 5 MB হতে পারবে।");
+      event.target.value = "";
+      return;
+    }
+
+    setSelectedImage(file);
+    setImagePreview(URL.createObjectURL(file));
+    setRemoveCurrentImage(false);
+
+    event.target.value = "";
+  };
+
+  // Remove selected/current image
+  const handleRemoveImage = () => {
+    setSelectedImage(null);
+    setImagePreview("");
+    setRemoveCurrentImage(true);
+
+    setForm((previous) => ({
+      ...previous,
+      image: "",
+    }));
+  };
+
+  // Upload image to Supabase
+  const uploadCategoryImage = async (file) => {
+    const originalExtension = file.name.split(".").pop()?.toLowerCase();
+
+    const allowedExtensions = ["jpg", "jpeg", "png", "webp", "gif", "avif"];
+
+    const extension = allowedExtensions.includes(originalExtension)
+      ? originalExtension
+      : "jpg";
+
+    const uniqueName = `${Date.now()}-${Math.random()
+      .toString(36)
+      .slice(2, 10)}.${extension}`;
+
+    const filePath = `categories/${uniqueName}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from(STORAGE_BUCKET)
+      .upload(filePath, file, {
+        cacheControl: "3600",
+        upsert: false,
+        contentType: file.type,
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { data } = supabase.storage
+      .from(STORAGE_BUCKET)
+      .getPublicUrl(filePath);
+
+    if (!data?.publicUrl) {
+      await supabase.storage.from(STORAGE_BUCKET).remove([filePath]);
+
+      throw new Error("ছবির Public URL পাওয়া যায়নি।");
+    }
+
+    return {
+      url: data.publicUrl,
+      path: filePath,
+    };
+  };
+
+  // Save category
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -172,12 +325,28 @@ const AdminCategories = () => {
 
     setSaving(true);
 
+    let uploadedImagePath = null;
+
     try {
+      let finalImage = form.image.trim() || null;
+
+      // Upload new image first
+      if (selectedImage) {
+        const uploaded = await uploadCategoryImage(selectedImage);
+
+        finalImage = uploaded.url;
+        uploadedImagePath = uploaded.path;
+      }
+
+      if (removeCurrentImage) {
+        finalImage = null;
+      }
+
       const payload = {
         name,
         slug,
         description: form.description.trim() || null,
-        image: form.image.trim() || null,
+        image: finalImage,
         is_active: form.is_active,
         updated_at: new Date().toISOString(),
       };
@@ -185,25 +354,18 @@ const AdminCategories = () => {
       if (editingCategory) {
         const oldSlug = editingCategory.slug;
 
-        if (oldSlug !== slug) {
-          const { error: productUpdateError } = await supabase
-            .from("products")
-            .update({
-              category: name,
-              category_slug: slug,
-            })
-            .eq("category_slug", oldSlug);
+        // Update related products
+        const { error: productUpdateError } = await supabase
+          .from("products")
+          .update({
+            category: name,
+            category_slug: slug,
+          })
+          .eq("category_slug", oldSlug);
 
-          if (productUpdateError) throw productUpdateError;
-        } else {
-          const { error: productNameError } = await supabase
-            .from("products")
-            .update({ category: name })
-            .eq("category_slug", oldSlug);
+        if (productUpdateError) throw productUpdateError;
 
-          if (productNameError) throw productNameError;
-        }
-
+        // Update category
         const { error: updateError } = await supabase
           .from("categories")
           .update(payload)
@@ -213,6 +375,11 @@ const AdminCategories = () => {
           throw new Error(
             `ক্যাটাগরি আপডেট হয়নি: ${updateError.message}। পণ্যের তথ্য পরিবর্তিত হয়ে থাকলে আগের Slug দিয়ে পুনরায় মিলিয়ে নিন।`,
           );
+        }
+
+        // Remove old image only after successful database update
+        if (editingCategory.image && editingCategory.image !== finalImage) {
+          await removeStorageImage(editingCategory.image);
         }
 
         setMessage("ক্যাটাগরি সফলভাবে আপডেট হয়েছে।");
@@ -229,15 +396,30 @@ const AdminCategories = () => {
       setModalOpen(false);
       setEditingCategory(null);
       setForm(emptyForm);
+      resetImageSelection();
 
       await loadCategories();
     } catch (err) {
+      console.error("Category save failed:", err);
+
+      // Rollback newly uploaded image if database save fails
+      if (uploadedImagePath) {
+        const { error: cleanupError } = await supabase.storage
+          .from(STORAGE_BUCKET)
+          .remove([uploadedImagePath]);
+
+        if (cleanupError) {
+          console.error("Uploaded image cleanup failed:", cleanupError);
+        }
+      }
+
       setError(err.message || "ক্যাটাগরি সংরক্ষণ করা যায়নি।");
     } finally {
       setSaving(false);
     }
   };
 
+  // Delete category
   const handleDelete = async (category) => {
     const confirmed = window.confirm(
       category.productCount > 0
@@ -258,9 +440,14 @@ const AdminCategories = () => {
 
       if (deleteError) throw deleteError;
 
+      // Remove category image after successful deletion
+      await removeStorageImage(category.image);
+
       setMessage("ক্যাটাগরি সফলভাবে Delete হয়েছে।");
+
       await loadCategories();
     } catch (err) {
+      console.error("Category delete failed:", err);
       setError(err.message || "ক্যাটাগরি Delete করা যায়নি।");
     }
   };
@@ -303,6 +490,7 @@ const AdminCategories = () => {
         <div className="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700">
           <CheckCircle size={18} />
           {message}
+
           <button
             type="button"
             onClick={() => setMessage("")}
@@ -327,6 +515,7 @@ const AdminCategories = () => {
             <p className="text-sm text-gray-500">Total Categories</p>
             <Tags className="text-[#123d32]" size={22} />
           </div>
+
           <h2 className="mt-3 text-3xl font-bold text-gray-900">
             {categories.length}
           </h2>
@@ -337,6 +526,7 @@ const AdminCategories = () => {
             <p className="text-sm text-gray-500">Active Categories</p>
             <CheckCircle className="text-green-600" size={22} />
           </div>
+
           <h2 className="mt-3 text-3xl font-bold text-gray-900">
             {activeCount}
           </h2>
@@ -347,6 +537,7 @@ const AdminCategories = () => {
             <p className="text-sm text-gray-500">Products in Categories</p>
             <Package className="text-blue-600" size={22} />
           </div>
+
           <h2 className="mt-3 text-3xl font-bold text-gray-900">
             {totalProducts}
           </h2>
@@ -368,6 +559,7 @@ const AdminCategories = () => {
               size={18}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
             />
+
             <input
               type="search"
               value={search}
@@ -386,9 +578,11 @@ const AdminCategories = () => {
         ) : filteredCategories.length === 0 ? (
           <div className="flex min-h-56 flex-col items-center justify-center px-5 text-center">
             <FolderOpen size={42} className="text-gray-300" />
+
             <h3 className="mt-3 font-semibold text-gray-700">
               কোনো ক্যাটাগরি পাওয়া যায়নি
             </h3>
+
             <p className="mt-1 text-sm text-gray-400">
               নতুন ক্যাটাগরি যোগ করুন অথবা Search পরিবর্তন করুন।
             </p>
@@ -427,6 +621,7 @@ const AdminCategories = () => {
                           <p className="font-semibold text-gray-800">
                             {category.name}
                           </p>
+
                           <p className="mt-0.5 max-w-xs truncate text-xs text-gray-400">
                             {category.description || "কোনো বিবরণ নেই"}
                           </p>
@@ -501,6 +696,7 @@ const AdminCategories = () => {
                 <h2 className="text-lg font-bold text-gray-900">
                   {editingCategory ? "Edit Category" : "Add New Category"}
                 </h2>
+
                 <p className="mt-1 text-xs text-gray-500">
                   ক্যাটাগরির তথ্য পূরণ করুন।
                 </p>
@@ -520,14 +716,16 @@ const AdminCategories = () => {
               {error && (
                 <div className="flex items-start gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-700">
                   <AlertCircle size={17} className="mt-0.5 shrink-0" />
-                  {error}
+                  <span>{error}</span>
                 </div>
               )}
 
+              {/* Category Name */}
               <div>
                 <label className="mb-1.5 block text-sm font-semibold text-gray-700">
                   Category Name *
                 </label>
+
                 <input
                   type="text"
                   required
@@ -538,10 +736,12 @@ const AdminCategories = () => {
                 />
               </div>
 
+              {/* Category Slug */}
               <div>
                 <label className="mb-1.5 block text-sm font-semibold text-gray-700">
                   Category Slug *
                 </label>
+
                 <input
                   type="text"
                   required
@@ -555,15 +755,18 @@ const AdminCategories = () => {
                   placeholder="যেমন: honey"
                   className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#123d32]"
                 />
+
                 <p className="mt-1 text-xs text-gray-400">
                   URL ও পণ্য সংযুক্ত করার জন্য ব্যবহৃত হবে।
                 </p>
               </div>
 
+              {/* Description */}
               <div>
                 <label className="mb-1.5 block text-sm font-semibold text-gray-700">
                   Description
                 </label>
+
                 <textarea
                   rows={3}
                   value={form.description}
@@ -578,24 +781,88 @@ const AdminCategories = () => {
                 />
               </div>
 
+              {/* Image Upload */}
               <div>
-                <label className="mb-1.5 block text-sm font-semibold text-gray-700">
-                  Image URL
+                <label className="mb-2 block text-sm font-semibold text-gray-700">
+                  Category Image
                 </label>
-                <input
-                  type="url"
-                  value={form.image}
-                  onChange={(event) =>
-                    setForm((previous) => ({
-                      ...previous,
-                      image: event.target.value,
-                    }))
-                  }
-                  placeholder="https://example.com/image.jpg"
-                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#123d32]"
-                />
+
+                <div className="rounded-xl border-2 border-dashed border-gray-200 p-4">
+                  {imagePreview ? (
+                    <div className="space-y-3">
+                      <div className="relative mx-auto h-36 w-full max-w-xs overflow-hidden rounded-xl bg-gray-50">
+                        <img
+                          src={imagePreview}
+                          alt="Category preview"
+                          className="h-full w-full object-cover"
+                        />
+
+                        <button
+                          type="button"
+                          onClick={handleRemoveImage}
+                          disabled={saving}
+                          title="ছবি সরান"
+                          className="absolute right-2 top-2 rounded-full bg-red-600 p-2 text-white shadow hover:bg-red-700"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+
+                      <p className="text-center text-xs text-gray-500">
+                        {selectedImage
+                          ? selectedImage.name
+                          : "বর্তমান ক্যাটাগরি ছবি"}
+                      </p>
+                    </div>
+                  ) : (
+                    <label className="flex cursor-pointer flex-col items-center justify-center py-5 text-center">
+                      <ImagePlus size={34} className="text-gray-400" />
+
+                      <span className="mt-3 text-sm font-semibold text-gray-700">
+                        ছবি নির্বাচন করুন
+                      </span>
+
+                      <span className="mt-1 text-xs text-gray-400">
+                        JPG, PNG, WEBP, GIF অথবা AVIF
+                      </span>
+
+                      <span className="mt-1 text-xs text-gray-400">
+                        সর্বোচ্চ 5 MB
+                      </span>
+
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                        onChange={handleImageChange}
+                        disabled={saving}
+                        className="hidden"
+                      />
+                    </label>
+                  )}
+
+                  {imagePreview && (
+                    <label className="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                      <Upload size={16} />
+                      অন্য ছবি নির্বাচন করুন
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                        onChange={handleImageChange}
+                        disabled={saving}
+                        className="hidden"
+                      />
+                    </label>
+                  )}
+
+                  {removeCurrentImage && !selectedImage && (
+                    <p className="mt-2 text-center text-xs text-amber-600">
+                      সংরক্ষণ করলে বর্তমান ছবিটি সরানো হবে।
+                    </p>
+                  )}
+                </div>
               </div>
 
+              {/* Active */}
               <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-gray-50 p-3">
                 <input
                   type="checkbox"
@@ -608,11 +875,13 @@ const AdminCategories = () => {
                   }
                   className="h-4 w-4 accent-[#123d32]"
                 />
+
                 <span className="text-sm font-medium text-gray-700">
                   Active Category
                 </span>
               </label>
 
+              {/* Actions */}
               <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
                 <button
                   type="button"
@@ -628,10 +897,17 @@ const AdminCategories = () => {
                   disabled={saving}
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#123d32] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1b5747] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {saving && (
+                  {saving ? (
                     <LoaderCircle size={17} className="animate-spin" />
+                  ) : (
+                    <Upload size={17} />
                   )}
-                  {editingCategory ? "Update Category" : "Save Category"}
+
+                  {saving
+                    ? "Saving..."
+                    : editingCategory
+                      ? "Update Category"
+                      : "Save Category"}
                 </button>
               </div>
             </form>

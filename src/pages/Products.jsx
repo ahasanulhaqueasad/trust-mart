@@ -10,6 +10,7 @@ import {
   ArrowDown,
   SlidersHorizontal,
   Search,
+  Truck,
 } from "lucide-react";
 
 import SEO from "../components/common/SEO";
@@ -17,16 +18,19 @@ import SectionTitle from "../components/ui/SectionTitle";
 import ProductCard from "../components/ui/ProductCard";
 import { supabase } from "../lib/supabase";
 
-const PRODUCTS_BANNER_IMAGE = "https://kesikler.com.tr/img/cms/slider/bal.png";
+const PRODUCTS_BANNER_IMAGE =
+  "https://images.unsplash.com/photo-1645696675546-9c967235ad7b?auto=format&fit=crop&fm=jpg&q=85&w=2400";
 
 const Products = () => {
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [categoryError, setCategoryError] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
 
-  // Product fetching function
+  // Fetch Products
   const fetchProducts = useCallback(async (isMountedRef) => {
     try {
       const { data, error: fetchError } = await supabase
@@ -67,7 +71,42 @@ const Products = () => {
     }
   }, []);
 
-  // Initial Fetch and Realtime Subscription
+  // Fetch Categories directly from categories table
+  const fetchCategories = useCallback(async (isMountedRef) => {
+    try {
+      const { data, error: fetchError } = await supabase
+        .from("categories")
+        .select("id, name, slug, image, is_active")
+        .eq("is_active", true)
+        .order("name", { ascending: true });
+
+      if (fetchError) throw fetchError;
+
+      if (isMountedRef.current) {
+        const formattedCategories = (data || [])
+          .filter((category) => category?.name && category?.slug)
+          .map((category) => ({
+            id: category.id,
+            name: String(category.name).trim(),
+            slug: String(category.slug).trim(),
+            image: category.image || "",
+          }));
+
+        setCategories(formattedCategories);
+        setCategoryError("");
+      }
+    } catch (fetchError) {
+      console.error("Categories loading error:", fetchError);
+
+      if (isMountedRef.current) {
+        setCategoryError(
+          "ক্যাটাগরি লোড করা যায়নি। Supabase categories table ও permission পরীক্ষা করুন।",
+        );
+      }
+    }
+  }, []);
+
+  // Supabase Realtime Subscriptions
   useEffect(() => {
     const isMountedRef = { current: true };
 
@@ -75,9 +114,14 @@ const Products = () => {
       await fetchProducts(isMountedRef);
     };
 
-    loadProducts();
+    const loadCategories = async () => {
+      await fetchCategories(isMountedRef);
+    };
 
-    const channel = supabase
+    loadProducts();
+    loadCategories();
+
+    const productsChannel = supabase
       .channel("public-products-realtime")
       .on(
         "postgres_changes",
@@ -86,40 +130,37 @@ const Products = () => {
           schema: "public",
           table: "products",
         },
-        () => {
-          loadProducts();
-        },
+        loadProducts,
       )
-      .subscribe((status) => {
-        console.log("Products Realtime status:", status);
-      });
+      .subscribe();
+
+    const categoriesChannel = supabase
+      .channel("public-categories-realtime")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "categories",
+        },
+        loadCategories,
+      )
+      .subscribe();
 
     return () => {
       isMountedRef.current = false;
-      supabase.removeChannel(channel);
+      supabase.removeChannel(productsChannel);
+      supabase.removeChannel(categoriesChannel);
     };
-  }, [fetchProducts, reloadKey]);
+  }, [fetchProducts, fetchCategories, reloadKey]);
 
-  // Dynamic Categories
-  const categories = useMemo(() => {
-    const uniqueCategories = [
-      ...new Map(
-        products
-          .filter((product) => product.category && product.categorySlug)
-          .map((product) => [
-            product.categorySlug,
-            {
-              name: product.category,
-              slug: product.categorySlug,
-            },
-          ]),
-      ).values(),
-    ];
+  // Categories come from categories table
+  const visibleCategories = useMemo(
+    () => [{ name: "সব পণ্য", slug: "all" }, ...categories],
+    [categories],
+  );
 
-    return [{ name: "সব পণ্য", slug: "all" }, ...uniqueCategories];
-  }, [products]);
-
-  // Filtered Products
+  // Filter Products
   const filteredProducts = useMemo(() => {
     if (selectedCategory === "all") return products;
 
@@ -129,17 +170,17 @@ const Products = () => {
   }, [products, selectedCategory]);
 
   const selectedCategoryName =
-    categories.find((category) => category.slug === selectedCategory)?.name ||
-    "সব পণ্য";
+    visibleCategories.find((category) => category.slug === selectedCategory)
+      ?.name || "সব পণ্য";
 
-  // Retry Handler
+  // Retry
   const handleRetry = () => {
     setError("");
     setLoading(true);
     setReloadKey((previous) => previous + 1);
   };
 
-  // Scroll Handler
+  // Scroll to Products
   const scrollToProducts = () => {
     document
       .getElementById("products-list")
@@ -154,97 +195,223 @@ const Products = () => {
         path="/products"
       />
 
-      {/* Premium Products Hero */}
-      <section className="relative isolate flex min-h-[520px] items-center overflow-hidden bg-[#102e20] sm:min-h-[580px] lg:min-h-[650px]">
-        <div
-          className="absolute inset-0 -z-20 bg-cover bg-center"
-          style={{
-            backgroundImage: `url("${PRODUCTS_BANNER_IMAGE}")`,
+      {/* PREMIUM PRODUCTS HERO BANNER */}
+      <section className="relative isolate flex min-h-[570px] items-center overflow-hidden bg-[#0b2d1c] sm:min-h-[640px] lg:min-h-[700px]">
+        <motion.div
+          initial={{ scale: 1.12 }}
+          animate={{ scale: 1 }}
+          transition={{
+            duration: 2,
+            ease: "easeOut",
           }}
-          role="img"
-          aria-label="প্রাকৃতিক মধু ও ফুলের দৃশ্য"
+          className="absolute inset-0 z-0"
+        >
+          <div
+            className="absolute inset-0 bg-cover bg-center"
+            style={{
+              backgroundImage: `url("${PRODUCTS_BANNER_IMAGE}")`,
+            }}
+            role="img"
+            aria-label="প্রাকৃতিক মধুর সুন্দর দৃশ্য"
+          />
+        </motion.div>
+
+        <div className="absolute inset-0 z-[1] bg-gradient-to-r from-[#062516]/95 via-[#0b3520]/80 to-[#103b25]/40" />
+
+        <div className="absolute inset-0 z-[1] bg-gradient-to-t from-[#082719]/80 via-transparent to-[#082719]/20" />
+
+        {/* Golden Light Animation */}
+        <motion.div
+          animate={{
+            opacity: [0.12, 0.3, 0.12],
+            scale: [1, 1.2, 1],
+          }}
+          transition={{
+            duration: 7,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          className="pointer-events-none absolute right-[8%] top-[10%] z-[1] h-72 w-72 rounded-full bg-[#efc66f]/20 blur-[100px]"
         />
 
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#092819]/95 via-[#123b27]/85 to-[#123b27]/35" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0b2a1b]/75 via-transparent to-black/10" />
+        {/* Animated Decorative Circles */}
+        <motion.div
+          animate={{ rotate: 360 }}
+          transition={{
+            duration: 55,
+            repeat: Infinity,
+            ease: "linear",
+          }}
+          className="pointer-events-none absolute -right-36 top-10 z-[1] h-[450px] w-[450px] rounded-full border border-[#efc66f]/20 sm:h-[650px] sm:w-[650px]"
+        >
+          <div className="absolute left-20 top-16 h-4 w-4 rounded-full bg-[#efc66f] shadow-[0_0_25px_#efc66f]" />
+        </motion.div>
 
-        <div
-          className="pointer-events-none absolute -right-32 top-10 h-72 w-72 rounded-full border border-[#efc66f]/20 sm:h-[460px] sm:w-[460px]"
-          aria-hidden="true"
-        />
+        <div className="pointer-events-none absolute -right-20 top-24 z-[1] h-[340px] w-[340px] rounded-full border border-white/10 sm:h-[490px] sm:w-[490px]" />
 
-        <div
-          className="pointer-events-none absolute -right-16 top-24 h-52 w-52 rounded-full border border-white/10 sm:h-[330px] sm:w-[330px]"
-          aria-hidden="true"
-        />
+        {/* Floating Leaves */}
+        <motion.div
+          animate={{
+            y: [0, -20, 0],
+            rotate: [0, 12, 0],
+          }}
+          transition={{
+            duration: 6,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          className="pointer-events-none absolute right-[12%] top-[18%] z-[2] hidden text-[#d3b65d]/60 lg:block"
+        >
+          <Leaf size={52} />
+        </motion.div>
 
-        <div className="pointer-events-none absolute bottom-10 left-10 h-32 w-32 rounded-full bg-[#efc66f]/10 blur-3xl" />
+        <motion.div
+          animate={{
+            y: [0, 18, 0],
+            rotate: [0, -15, 0],
+          }}
+          transition={{
+            duration: 8,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          className="pointer-events-none absolute bottom-[22%] right-[42%] z-[2] hidden text-[#efc66f]/50 lg:block"
+        >
+          <Leaf size={35} />
+        </motion.div>
 
+        {/* Hero Content */}
         <div className="container relative z-10 mx-auto px-5 py-24 lg:px-8 lg:py-28">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
+            initial={{ opacity: 0, x: -45 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{
+              duration: 1,
+              delay: 0.2,
+              ease: "easeOut",
+            }}
             className="max-w-3xl"
           >
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#efc66f]/40 bg-white/10 px-5 py-2.5 text-[#f8e5b2] shadow-lg backdrop-blur-md">
-              <Sparkles size={17} />
-              <span className="text-xs font-bold tracking-wide sm:text-sm">
+            {/* Brand Badge */}
+            <motion.div
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="mb-8 inline-flex items-center gap-3 rounded-full border border-[#efc66f]/50 bg-[#efc66f]/10 px-5 py-3 shadow-lg shadow-black/10 backdrop-blur-xl"
+            >
+              <Sparkles size={18} className="text-[#efc66f]" />
+
+              <span className="text-xs font-extrabold tracking-[1.5px] text-[#f8e7bd] sm:text-sm">
                 TRUST MART · OUR COLLECTION
               </span>
-            </div>
+            </motion.div>
 
-            <h1 className="text-4xl font-extrabold leading-[1.2] text-white sm:text-5xl md:text-6xl lg:text-7xl">
+            {/* Heading */}
+            <h1 className="text-4xl font-black leading-[1.25] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
               আপনার পছন্দের
-              <span className="mt-2 block text-[#efc66f]">পণ্যসমূহ</span>
+              <motion.span
+                initial={{ opacity: 0, y: 25 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.8,
+                  delay: 0.55,
+                }}
+                className="mt-2 block bg-gradient-to-r from-[#ffe5a0] via-[#efc66f] to-[#dcae4d] bg-clip-text text-transparent"
+              >
+                পণ্যসমূহ
+              </motion.span>
             </h1>
 
-            <p className="mt-7 max-w-2xl text-base leading-8 text-white/85 sm:text-lg sm:leading-9">
+            {/* Gold Accent */}
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: 110 }}
+              transition={{
+                duration: 1,
+                delay: 0.9,
+              }}
+              className="mt-5 h-1.5 rounded-full bg-gradient-to-r from-[#efc66f] to-transparent"
+            />
+
+            {/* Description */}
+            <p className="mt-7 max-w-2xl text-base leading-8 text-white/90 sm:text-lg sm:leading-9">
               প্রকৃতির বিশুদ্ধতা, যত্ন এবং মানের সমন্বয়ে সাজানো আমাদের পণ্য
               সংগ্রহ। আপনার প্রয়োজনীয় পণ্যটি বেছে নিন Trust Mart-এর সঙ্গে।
             </p>
 
-            <div className="mt-8 flex flex-wrap gap-x-7 gap-y-4 text-sm font-medium text-white/90">
-              <div className="flex items-center gap-2">
-                <ShieldCheck size={19} className="text-[#efc66f]" />
-                মানসম্মত পণ্য
-              </div>
+            {/* Trust Features */}
+            <div className="mt-8 flex flex-wrap gap-x-7 gap-y-4">
+              {[
+                {
+                  icon: ShieldCheck,
+                  label: "মানসম্মত পণ্য",
+                },
+                {
+                  icon: Leaf,
+                  label: "প্রাকৃতিক সংগ্রহ",
+                },
+                {
+                  icon: Truck,
+                  label: "যত্নসহকারে ডেলিভারি",
+                },
+              ].map((feature, index) => {
+                const Icon = feature.icon;
 
-              <div className="flex items-center gap-2">
-                <Leaf size={19} className="text-[#efc66f]" />
-                প্রাকৃতিক সংগ্রহ
-              </div>
+                return (
+                  <motion.div
+                    key={feature.label}
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      delay: 0.8 + index * 0.15,
+                    }}
+                    className="flex items-center gap-2.5 text-sm font-semibold text-white/90"
+                  >
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#efc66f]/40 bg-[#efc66f]/10 text-[#efc66f]">
+                      <Icon size={17} />
+                    </span>
 
-              <div className="flex items-center gap-2">
-                <PackageCheck size={19} className="text-[#efc66f]" />
-                যত্নসহকারে ডেলিভারি
-              </div>
+                    {feature.label}
+                  </motion.div>
+                );
+              })}
             </div>
 
+            {/* CTA Button */}
             <motion.button
               type="button"
               onClick={scrollToProducts}
-              whileHover={{ y: -3 }}
-              whileTap={{ scale: 0.97 }}
-              className="mt-10 inline-flex items-center gap-3 rounded-full bg-[#efc66f] px-7 py-4 text-sm font-extrabold text-[#173f2b] shadow-xl shadow-black/20 transition hover:bg-white sm:text-base"
+              whileHover={{
+                y: -4,
+                scale: 1.03,
+              }}
+              whileTap={{ scale: 0.96 }}
+              className="group relative mt-10 inline-flex items-center gap-4 overflow-hidden rounded-full bg-gradient-to-r from-[#f7d77e] via-[#efc66f] to-[#dcae4d] px-8 py-4 text-base font-extrabold text-[#173f2b] shadow-[0_10px_35px_rgba(239,198,111,0.25)] transition-all duration-300 hover:shadow-[0_12px_45px_rgba(239,198,111,0.45)]"
             >
-              পণ্য দেখুন
-              <ArrowDown size={19} />
+              <span className="absolute inset-0 -translate-x-full bg-white/30 transition-transform duration-700 group-hover:translate-x-full" />
+
+              <span className="relative">পণ্য দেখুন</span>
+
+              <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-[#173f2b] text-[#efc66f] transition-transform duration-300 group-hover:translate-y-1">
+                <ArrowDown size={17} />
+              </span>
             </motion.button>
           </motion.div>
         </div>
 
-        <div className="absolute bottom-0 left-0 h-1.5 w-full bg-gradient-to-r from-[#173f2b] via-[#efc66f] to-[#173f2b]" />
+        {/* Bottom Border */}
+        <div className="absolute bottom-0 left-0 z-[3] h-2 w-full bg-gradient-to-r from-[#173f2b] via-[#efc66f] to-[#173f2b]" />
       </section>
 
-      {/* Products Section */}
+      {/* PRODUCTS SECTION */}
       <section
         id="products-list"
         className="relative overflow-hidden bg-[#f7f7f0] py-20 lg:py-28"
       >
-        <div className="pointer-events-none absolute -left-40 top-20 h-80 w-80 rounded-full bg-[#d6e5d5]/30 blur-3xl" />
+        {/* Background Decorations */}
+        <div className="pointer-events-none absolute -left-40 top-20 h-80 w-80 rounded-full bg-[#d6e5d5]/40 blur-3xl" />
 
-        <div className="pointer-events-none absolute -right-40 bottom-20 h-96 w-96 rounded-full bg-[#efc66f]/10 blur-3xl" />
+        <div className="pointer-events-none absolute -right-40 bottom-20 h-96 w-96 rounded-full bg-[#efc66f]/15 blur-3xl" />
 
         <div className="container relative z-10 mx-auto px-4 lg:px-8">
           <SectionTitle
@@ -255,48 +422,60 @@ const Products = () => {
 
           {/* Product Summary */}
           {!loading && !error && (
-            <div className="mb-9 grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="flex items-center gap-4 rounded-2xl border border-[#e6e9df] bg-white p-5 shadow-sm">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#173f2b]/10 text-[#173f2b]">
-                  <ShoppingBag size={23} />
-                </div>
+            <motion.div
+              initial={{ opacity: 0, y: 25 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="mb-12 grid grid-cols-1 gap-4 sm:grid-cols-3"
+            >
+              {[
+                {
+                  icon: ShoppingBag,
+                  title: "মোট পণ্য",
+                  value: products.length,
+                  color: "bg-[#173f2b]/10 text-[#173f2b]",
+                },
+                {
+                  icon: SlidersHorizontal,
+                  title: "ক্যাটাগরি",
+                  value: categories.length,
+                  color: "bg-[#efc66f]/20 text-[#a77b27]",
+                },
+                {
+                  icon: PackageCheck,
+                  title: "প্রদর্শিত পণ্য",
+                  value: filteredProducts.length,
+                  color: "bg-[#173f2b]/10 text-[#173f2b]",
+                },
+              ].map((item) => {
+                const Icon = item.icon;
 
-                <div>
-                  <p className="text-xs font-medium text-gray-500">মোট পণ্য</p>
-                  <p className="mt-1 text-2xl font-extrabold text-[#173f2b]">
-                    {products.length}
-                  </p>
-                </div>
-              </div>
+                return (
+                  <motion.div
+                    key={item.title}
+                    whileHover={{ y: -5 }}
+                    className="group flex items-center gap-4 rounded-2xl border border-[#e5e8df] bg-white p-5 shadow-sm transition-all duration-300 hover:border-[#efc66f]/60 hover:shadow-xl hover:shadow-[#173f2b]/5"
+                  >
+                    <div
+                      className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${item.color} transition-transform duration-300 group-hover:scale-110`}
+                    >
+                      <Icon size={25} />
+                    </div>
 
-              <div className="flex items-center gap-4 rounded-2xl border border-[#e6e9df] bg-white p-5 shadow-sm">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#efc66f]/20 text-[#a77b27]">
-                  <SlidersHorizontal size={23} />
-                </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-500">
+                        {item.title}
+                      </p>
 
-                <div>
-                  <p className="text-xs font-medium text-gray-500">ক্যাটাগরি</p>
-                  <p className="mt-1 text-2xl font-extrabold text-[#173f2b]">
-                    {Math.max(0, categories.length - 1)}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4 rounded-2xl border border-[#e6e9df] bg-white p-5 shadow-sm">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#173f2b]/10 text-[#173f2b]">
-                  <PackageCheck size={23} />
-                </div>
-
-                <div>
-                  <p className="text-xs font-medium text-gray-500">
-                    প্রদর্শিত পণ্য
-                  </p>
-                  <p className="mt-1 text-2xl font-extrabold text-[#173f2b]">
-                    {filteredProducts.length}
-                  </p>
-                </div>
-              </div>
-            </div>
+                      <p className="mt-1 text-3xl font-black text-[#173f2b]">
+                        {item.value}
+                      </p>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </motion.div>
           )}
 
           {/* Loading State */}
@@ -308,6 +487,7 @@ const Products = () => {
             >
               <div className="relative flex h-16 w-16 items-center justify-center">
                 <div className="absolute inset-0 animate-spin rounded-full border-4 border-[#173f2b]/10 border-t-[#173f2b]" />
+
                 <ShoppingBag size={23} className="text-[#173f2b]" />
               </div>
 
@@ -321,7 +501,7 @@ const Products = () => {
             </div>
           )}
 
-          {/* Error State */}
+          {/* Product Error State */}
           {!loading && error && (
             <div className="rounded-3xl border border-red-100 bg-white px-5 py-16 text-center shadow-sm">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 text-red-500">
@@ -347,22 +527,30 @@ const Products = () => {
             </div>
           )}
 
+          {/* Category Loading Warning */}
+          {!loading && !error && categoryError && (
+            <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-800">
+              {categoryError}
+            </div>
+          )}
+
           {/* Products Content */}
           {!loading && !error && (
             <>
-              {products.length > 0 && (
+              {/* Category Filters */}
+              {visibleCategories.length > 1 && (
                 <div className="mb-10">
-                  <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                  <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h3 className="flex items-center gap-2 text-lg font-extrabold text-[#173f2b]">
                         <SlidersHorizontal
-                          size={19}
+                          size={20}
                           className="text-[#b68a35]"
                         />
                         ক্যাটাগরি অনুযায়ী পণ্য
                       </h3>
 
-                      <p className="mt-1 text-xs text-gray-500">
+                      <p className="mt-1 text-sm text-gray-500">
                         আপনার পছন্দের ক্যাটাগরি নির্বাচন করুন
                       </p>
                     </div>
@@ -371,7 +559,7 @@ const Products = () => {
                       <button
                         type="button"
                         onClick={() => setSelectedCategory("all")}
-                        className="text-sm font-bold text-[#a77b27] transition hover:text-[#173f2b]"
+                        className="rounded-full border border-[#efc66f]/50 bg-[#efc66f]/10 px-4 py-2 text-sm font-bold text-[#173f2b] transition hover:bg-[#efc66f]/30"
                       >
                         সব পণ্য দেখুন
                       </button>
@@ -382,7 +570,7 @@ const Products = () => {
                     className="flex gap-3 overflow-x-auto pb-4"
                     aria-label="পণ্যের ক্যাটাগরি নির্বাচন"
                   >
-                    {categories.map((category) => {
+                    {visibleCategories.map((category) => {
                       const isActive = selectedCategory === category.slug;
 
                       const categoryCount =
@@ -394,9 +582,10 @@ const Products = () => {
                             ).length;
 
                       return (
-                        <button
+                        <motion.button
                           key={category.slug}
                           type="button"
+                          whileTap={{ scale: 0.96 }}
                           onClick={() => setSelectedCategory(category.slug)}
                           aria-pressed={isActive}
                           className={`flex shrink-0 items-center gap-2 rounded-full border px-5 py-3 text-sm font-bold transition-all duration-300 ${
@@ -416,13 +605,14 @@ const Products = () => {
                           >
                             {categoryCount}
                           </span>
-                        </button>
+                        </motion.button>
                       );
                     })}
                   </div>
                 </div>
               )}
 
+              {/* Selected Category */}
               {products.length > 0 && (
                 <div className="mb-7 flex flex-wrap items-center justify-between gap-3 border-b border-[#e3e6dc] pb-5">
                   <div>
@@ -441,6 +631,7 @@ const Products = () => {
                 </div>
               )}
 
+              {/* Product Grid */}
               {filteredProducts.length > 0 ? (
                 <motion.div
                   layout
