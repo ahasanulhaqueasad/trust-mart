@@ -13,6 +13,10 @@ import {
   Globe,
   Image,
   Upload,
+  Lock,
+  Eye,
+  EyeOff,
+  KeyRound,
 } from "lucide-react";
 
 import { supabase } from "../lib/supabase";
@@ -31,7 +35,6 @@ const INITIAL_SETTINGS = {
   instagram_url: "",
 };
 
-// Supabase products bucket-এর store/ ফোল্ডারের Logo path বের করবে।
 const getManagedLogoPath = (logoUrl) => {
   if (!logoUrl || typeof logoUrl !== "string") return null;
 
@@ -43,14 +46,10 @@ const getManagedLogoPath = (logoUrl) => {
     if (markerIndex === -1) return null;
 
     const encodedPath = url.pathname.slice(markerIndex + marker.length);
-
     const path = decodeURIComponent(encodedPath);
 
     if (!path.startsWith("store/")) return null;
-
-    if (path.split("/").some((part) => part === "..")) {
-      return null;
-    }
+    if (path.split("/").some((part) => part === "..")) return null;
 
     return path;
   } catch {
@@ -64,10 +63,28 @@ const AdminSettings = () => {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
-  // সর্বশেষ Database-এ সংরক্ষিত Logo URL।
   const savedLogoUrlRef = useRef("");
 
   const [message, setMessage] = useState({
+    type: "",
+    text: "",
+  });
+
+  // Password states
+  const [passwords, setPasswords] = useState({
+    current: "",
+    newPassword: "",
+    confirm: "",
+  });
+
+  const [showPasswords, setShowPasswords] = useState({
+    current: false,
+    newPassword: false,
+    confirm: false,
+  });
+
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [passwordMessage, setPasswordMessage] = useState({
     type: "",
     text: "",
   });
@@ -151,7 +168,115 @@ const AdminSettings = () => {
     }));
   };
 
-  // Upload Logo to Supabase Storage
+  const handlePasswordInput = (event) => {
+    const { name, value } = event.target;
+
+    setPasswords((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+
+    setPasswordMessage({ type: "", text: "" });
+  };
+
+  const togglePasswordVisibility = (field) => {
+    setShowPasswords((previous) => ({
+      ...previous,
+      [field]: !previous[field],
+    }));
+  };
+
+  // Change authenticated user's password
+  const handlePasswordChange = async (event) => {
+    event.preventDefault();
+
+    const { current, newPassword, confirm } = passwords;
+
+    setPasswordMessage({ type: "", text: "" });
+
+    if (!current || !newPassword || !confirm) {
+      setPasswordMessage({
+        type: "error",
+        text: "সবগুলো Password ঘর পূরণ করুন।",
+      });
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      setPasswordMessage({
+        type: "error",
+        text: "নতুন Password কমপক্ষে ৮ অক্ষরের হতে হবে।",
+      });
+      return;
+    }
+
+    if (newPassword !== confirm) {
+      setPasswordMessage({
+        type: "error",
+        text: "নতুন Password এবং Confirm Password মিলছে না।",
+      });
+      return;
+    }
+
+    if (current === newPassword) {
+      setPasswordMessage({
+        type: "error",
+        text: "নতুন Password আগের Password থেকে আলাদা হতে হবে।",
+      });
+      return;
+    }
+
+    setChangingPassword(true);
+
+    try {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError) throw userError;
+
+      if (!user?.email) {
+        throw new Error("আপনার Login Email পাওয়া যায়নি। আবার Login করুন।");
+      }
+
+      // Verify current password before updating
+      const { error: verifyError } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: current,
+      });
+
+      if (verifyError) {
+        throw new Error("বর্তমান Password সঠিক নয়।");
+      }
+
+      const { error: updateError } = await supabase.auth.updateUser({
+        password: newPassword,
+      });
+
+      if (updateError) throw updateError;
+
+      setPasswords({
+        current: "",
+        newPassword: "",
+        confirm: "",
+      });
+
+      setPasswordMessage({
+        type: "success",
+        text: "আপনার Admin Password সফলভাবে পরিবর্তন হয়েছে। নতুন Password দিয়ে পরবর্তীতে Login করুন।",
+      });
+    } catch (error) {
+      setPasswordMessage({
+        type: "error",
+        text: error.message || "Password পরিবর্তন করা যায়নি।",
+      });
+    } finally {
+      setChangingPassword(false);
+    }
+  };
+
+  // Upload Logo
   const handleLogoUpload = async (event) => {
     const file = event.target.files?.[0];
 
@@ -184,7 +309,6 @@ const AdminSettings = () => {
 
     try {
       const extension = file.name.split(".").pop()?.toLowerCase() || "png";
-
       const filePath = `store/logo-${Date.now()}.${extension}`;
 
       const { data, error } = await supabase.storage
@@ -227,7 +351,7 @@ const AdminSettings = () => {
     }
   };
 
-  // Save Settings এবং সফল হলে পুরোনো Managed Logo Delete
+  // Save Settings
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -267,13 +391,9 @@ const AdminSettings = () => {
 
       if (error) throw error;
 
-      // Database Save সফল হয়েছে।
       setSettings(payload);
-
-      // ভবিষ্যৎ Save-এর জন্য নতুন URL সংরক্ষণ।
       savedLogoUrlRef.current = payload.logo_url;
 
-      // Logo পরিবর্তন হলে শুধু নিজের Store Logo ডিলিট করা হবে।
       if (previousLogoUrl !== payload.logo_url) {
         const oldLogoPath = getManagedLogoPath(previousLogoUrl);
 
@@ -385,7 +505,6 @@ const AdminSettings = () => {
           <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
             Store Settings
           </h1>
-
           <p className="mt-2 text-sm text-gray-500">
             আপনার অনলাইন স্টোরের সাধারণ তথ্য ও যোগাযোগের বিবরণ পরিচালনা করুন।
           </p>
@@ -416,7 +535,6 @@ const AdminSettings = () => {
           ) : (
             <AlertCircle size={19} className="shrink-0" />
           )}
-
           <p>{message.text}</p>
         </div>
       )}
@@ -427,7 +545,6 @@ const AdminSettings = () => {
           <h2 className="mb-1 text-lg font-bold text-gray-900">
             General Information
           </h2>
-
           <p className="mb-6 text-sm text-gray-500">
             স্টোরের নাম, স্লোগান এবং লোগোর তথ্য।
           </p>
@@ -443,7 +560,6 @@ const AdminSettings = () => {
                     className="mb-2 block text-sm font-semibold text-gray-700"
                   >
                     {field.label}
-
                     {field.required && (
                       <span className="ml-1 text-red-500">*</span>
                     )}
@@ -454,7 +570,6 @@ const AdminSettings = () => {
                       size={18}
                       className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
                     />
-
                     <input
                       id={field.name}
                       name={field.name}
@@ -498,7 +613,6 @@ const AdminSettings = () => {
                   <p className="mb-2 text-sm font-semibold text-gray-800">
                     আপনার স্টোরের Logo নির্বাচন করুন
                   </p>
-
                   <p className="mb-4 text-xs leading-6 text-gray-500">
                     PNG, JPG, JPEG অথবা WEBP। সর্বোচ্চ সাইজ ২ MB।
                   </p>
@@ -543,7 +657,6 @@ const AdminSettings = () => {
               >
                 অথবা Logo URL লিখুন
               </label>
-
               <input
                 id="logo_url"
                 name="logo_url"
@@ -562,7 +675,6 @@ const AdminSettings = () => {
           <h2 className="mb-1 text-lg font-bold text-gray-900">
             Contact Information
           </h2>
-
           <p className="mb-6 text-sm text-gray-500">
             কাস্টমাররা যেসব মাধ্যমে আপনার সঙ্গে যোগাযোগ করবেন।
           </p>
@@ -579,13 +691,11 @@ const AdminSettings = () => {
                   >
                     {field.label}
                   </label>
-
                   <div className="relative">
                     <Icon
                       size={18}
                       className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
                     />
-
                     <input
                       id={field.name}
                       name={field.name}
@@ -607,7 +717,6 @@ const AdminSettings = () => {
           <h2 className="mb-1 text-lg font-bold text-gray-900">
             Social Media & Currency
           </h2>
-
           <p className="mb-6 text-sm text-gray-500">
             সোশ্যাল মিডিয়া লিংক এবং মুদ্রার প্রতীক নির্ধারণ করুন।
           </p>
@@ -624,13 +733,11 @@ const AdminSettings = () => {
                   >
                     {field.label}
                   </label>
-
                   <div className="relative">
                     <Icon
                       size={18}
                       className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
                     />
-
                     <input
                       id={field.name}
                       name={field.name}
@@ -668,6 +775,134 @@ const AdminSettings = () => {
           </button>
         </div>
       </form>
+
+      {/* Admin Password Change */}
+      <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7">
+        <div className="mb-6 flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-50 text-green-700">
+            <KeyRound size={23} />
+          </div>
+          <div>
+            <h2 className="text-lg font-bold text-gray-900">
+              Change Admin Password
+            </h2>
+            <p className="mt-1 text-sm text-gray-500">
+              আপনার Admin Login Password পরিবর্তন করুন।
+            </p>
+          </div>
+        </div>
+
+        {passwordMessage.text && (
+          <div
+            role="alert"
+            className={`mb-5 flex items-start gap-3 rounded-xl p-4 text-sm ${
+              passwordMessage.type === "success"
+                ? "bg-green-50 text-green-800"
+                : "bg-red-50 text-red-700"
+            }`}
+          >
+            {passwordMessage.type === "success" ? (
+              <CheckCircle size={19} className="shrink-0" />
+            ) : (
+              <AlertCircle size={19} className="shrink-0" />
+            )}
+            <p>{passwordMessage.text}</p>
+          </div>
+        )}
+
+        <form onSubmit={handlePasswordChange} className="space-y-5">
+          {[
+            {
+              name: "current",
+              label: "বর্তমান Password",
+              placeholder: "বর্তমান Password লিখুন",
+            },
+            {
+              name: "newPassword",
+              label: "নতুন Password",
+              placeholder: "কমপক্ষে ৮ অক্ষর",
+            },
+            {
+              name: "confirm",
+              label: "Confirm New Password",
+              placeholder: "নতুন Password আবার লিখুন",
+            },
+          ].map((field) => (
+            <div key={field.name}>
+              <label
+                htmlFor={`password-${field.name}`}
+                className="mb-2 block text-sm font-semibold text-gray-700"
+              >
+                {field.label}
+              </label>
+
+              <div className="relative">
+                <Lock
+                  size={18}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                />
+
+                <input
+                  id={`password-${field.name}`}
+                  name={field.name}
+                  type={showPasswords[field.name] ? "text" : "password"}
+                  value={passwords[field.name]}
+                  onChange={handlePasswordInput}
+                  placeholder={field.placeholder}
+                  autoComplete={
+                    field.name === "current"
+                      ? "current-password"
+                      : "new-password"
+                  }
+                  required
+                  minLength={field.name === "current" ? undefined : 8}
+                  className="w-full rounded-xl border border-gray-200 py-3 pl-10 pr-12 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => togglePasswordVisibility(field.name)}
+                  aria-label={
+                    showPasswords[field.name]
+                      ? "Hide password"
+                      : "Show password"
+                  }
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+                >
+                  {showPasswords[field.name] ? (
+                    <EyeOff size={18} />
+                  ) : (
+                    <Eye size={18} />
+                  )}
+                </button>
+              </div>
+            </div>
+          ))}
+
+          <div className="rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-800">
+            নিরাপত্তার জন্য বর্তমান Password যাচাই করার পর নতুন Password সেট করা
+            হবে। অন্তত ৮ অক্ষরের শক্তিশালী Password ব্যবহার করুন।
+          </div>
+
+          <button
+            type="submit"
+            disabled={changingPassword}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-green-700 px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+          >
+            {changingPassword ? (
+              <>
+                <LoaderCircle size={19} className="animate-spin" />
+                Updating Password...
+              </>
+            ) : (
+              <>
+                <Lock size={18} />
+                Update Password
+              </>
+            )}
+          </button>
+        </form>
+      </section>
     </div>
   );
 };
