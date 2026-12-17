@@ -453,22 +453,24 @@ const AdminCategories = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Categories</h1>
+          <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">
+            Categories
+          </h1>
           <p className="mt-1 text-sm text-gray-500">
             আপনার স্টোরের সকল পণ্যের ক্যাটাগরি পরিচালনা করুন।
           </p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
           <button
             type="button"
             onClick={loadCategories}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 sm:w-auto"
           >
             <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
             Refresh
@@ -477,7 +479,7 @@ const AdminCategories = () => {
           <button
             type="button"
             onClick={openAddModal}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#123d32] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1b5747]"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#123d32] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1b5747] sm:w-auto"
           >
             <Plus size={18} />
             Add Category
@@ -509,8 +511,8 @@ const AdminCategories = () => {
       )}
 
       {/* Statistics */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+      <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5">
           <div className="flex items-center justify-between">
             <p className="text-sm text-gray-500">Total Categories</p>
             <Tags className="text-[#123d32]" size={22} />
@@ -521,7 +523,7 @@ const AdminCategories = () => {
           </h2>
         </div>
 
-        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5">
           <div className="flex items-center justify-between">
             <p className="text-sm text-gray-500">Active Categories</p>
             <CheckCircle className="text-green-600" size={22} />
@@ -532,7 +534,7 @@ const AdminCategories = () => {
           </h2>
         </div>
 
-        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5">
           <div className="flex items-center justify-between">
             <p className="text-sm text-gray-500">Products in Categories</p>
             <Package className="text-blue-600" size={22} />
@@ -545,7 +547,7 @@ const AdminCategories = () => {
       </div>
 
       {/* Category List */}
-      <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+      <div className="min-w-0 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
         <div className="flex flex-col gap-3 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="font-bold text-gray-900">All Categories</h2>
@@ -588,7 +590,7 @@ const AdminCategories = () => {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="max-w-full overflow-x-auto overscroll-x-contain">
             <table className="w-full min-w-[750px] text-left text-sm">
               <thead className="bg-gray-50 text-xs uppercase text-gray-500">
                 <tr>
@@ -685,13 +687,13 @@ const AdminCategories = () => {
       {/* Add / Edit Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/50 p-4"
+          className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-black/50 p-2 sm:items-center sm:p-4"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) closeModal();
           }}
         >
-          <div className="my-auto w-full max-w-lg rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-gray-100 p-5">
+          <div className="my-auto max-h-[calc(100dvh-1rem)] w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-2xl sm:max-h-[calc(100dvh-2rem)]">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-100 bg-white p-4 sm:p-5">
               <div>
                 <h2 className="text-lg font-bold text-gray-900">
                   {editingCategory ? "Edit Category" : "Add New Category"}
@@ -712,7 +714,7 @@ const AdminCategories = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4 p-5">
+            <form onSubmit={handleSubmit} className="space-y-4 p-4 sm:p-5">
               {error && (
                 <div className="flex items-start gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-700">
                   <AlertCircle size={17} className="mt-0.5 shrink-0" />
@@ -887,7 +889,7 @@ const AdminCategories = () => {
                   type="button"
                   onClick={closeModal}
                   disabled={saving}
-                  className="rounded-xl border border-gray-200 px-5 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                  className="w-full rounded-xl border border-gray-200 px-5 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 sm:w-auto"
                 >
                   Cancel
                 </button>
@@ -895,7 +897,7 @@ const AdminCategories = () => {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#123d32] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1b5747] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#123d32] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1b5747] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                 >
                   {saving ? (
                     <LoaderCircle size={17} className="animate-spin" />

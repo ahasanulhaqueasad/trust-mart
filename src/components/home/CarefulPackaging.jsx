@@ -27,17 +27,18 @@ const CarefulPackaging = () => {
 
   return (
     <section
-      className="py-20 lg:py-28 bg-[#f5f6ef]"
+      className="bg-[#f5f6ef] py-14 sm:py-20 lg:py-28"
       aria-labelledby="packaging-section-title"
     >
-      <div className="container mx-auto px-4 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
+      <div className="container mx-auto w-full min-w-0 px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-center gap-12 sm:gap-14 lg:grid-cols-2 lg:gap-16">
           {/* Content Section */}
           <motion.div
             initial={{ opacity: 0, x: -35 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7 }}
+            className="min-w-0"
           >
             <SectionTitle
               subtitle="যত্নশীল প্যাকেজিং"
@@ -46,25 +47,28 @@ const CarefulPackaging = () => {
               center={false}
             />
 
-            <ul className="space-y-6 mt-8">
+            <ul className="mt-7 space-y-5 sm:mt-8 sm:space-y-6">
               {packagingFeatures.map((feature) => {
                 const Icon = feature.icon;
 
                 return (
-                  <li key={feature.title} className="flex items-start gap-4">
+                  <li
+                    key={feature.title}
+                    className="flex min-w-0 items-start gap-3 sm:gap-4"
+                  >
                     <div
-                      className="w-12 h-12 shrink-0 rounded-xl bg-[#173f2b] flex items-center justify-center"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#173f2b] sm:h-12 sm:w-12"
                       aria-hidden="true"
                     >
                       <Icon size={23} className="text-[#efc66f]" />
                     </div>
 
-                    <div>
-                      <h3 className="text-lg font-bold text-[#173f2b] mb-2">
+                    <div className="min-w-0">
+                      <h3 className="mb-2 text-base font-bold text-[#173f2b] sm:text-lg">
                         {feature.title}
                       </h3>
 
-                      <p className="text-gray-600 text-sm leading-7">
+                      <p className="text-sm leading-7 text-gray-600">
                         {feature.description}
                       </p>
                     </div>
@@ -75,7 +79,7 @@ const CarefulPackaging = () => {
 
             <Link
               to="/careful-packaging"
-              className="inline-flex items-center gap-2 mt-9 bg-[#173f2b] hover:bg-[#1d5638] text-white px-7 py-3.5 rounded-full font-semibold transition-all duration-300"
+              className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#173f2b] px-7 py-3.5 font-semibold text-white transition-all duration-300 hover:bg-[#1d5638] sm:mt-9 sm:w-auto"
             >
               বিস্তারিত জানুন
               <ArrowRight size={18} aria-hidden="true" />
@@ -88,10 +92,10 @@ const CarefulPackaging = () => {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7 }}
-            className="relative"
+            className="relative min-w-0"
           >
             <div
-              className="absolute -top-5 -right-5 w-32 h-32 bg-[#efc66f]/30 rounded-full blur-2xl"
+              className="absolute -right-5 -top-5 h-32 w-32 rounded-full bg-[#efc66f]/30 blur-2xl"
               aria-hidden="true"
             />
 
@@ -103,15 +107,15 @@ const CarefulPackaging = () => {
               height="480"
               loading="lazy"
               decoding="async"
-              className="relative w-full h-[350px] md:h-[480px] object-cover rounded-3xl shadow-xl"
+              className="relative h-[280px] w-full rounded-3xl object-cover shadow-xl sm:h-[380px] md:h-[480px]"
             />
 
-            <div className="absolute bottom-6 left-6 right-6 bg-white/95 backdrop-blur-sm rounded-2xl p-5 shadow-lg">
-              <h3 className="text-[#173f2b] font-bold text-lg">
+            <div className="absolute bottom-3 left-3 right-3 rounded-2xl bg-white/95 p-4 shadow-lg backdrop-blur-sm sm:bottom-6 sm:left-6 sm:right-6 sm:p-5">
+              <h3 className="text-base font-bold text-[#173f2b] sm:text-lg">
                 যত্নশীল প্যাকেজিং
               </h3>
 
-              <p className="text-gray-600 text-sm mt-1">
+              <p className="mt-1 text-sm text-gray-600">
                 পণ্যের উপস্থাপনায় পরিচ্ছন্নতা ও যত্ন।
               </p>
             </div>

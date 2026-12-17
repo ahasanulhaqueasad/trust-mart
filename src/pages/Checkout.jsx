@@ -343,29 +343,29 @@ const Checkout = () => {
         path="/checkout"
       />
 
-      <section className="min-h-screen bg-[#f8faf7] py-12 lg:py-16">
-        <div className="container mx-auto max-w-6xl px-4 lg:px-8">
+      <section className="min-h-screen bg-[#f8faf7] py-8 sm:py-12 lg:py-16">
+        <div className="container mx-auto w-full max-w-6xl min-w-0 px-4 sm:px-6 lg:px-8">
           {successOrder ? (
-            <div className="mx-auto max-w-xl rounded-3xl bg-white p-8 text-center shadow-sm md:p-12">
+            <div className="mx-auto w-full max-w-xl rounded-2xl bg-white p-5 text-center shadow-sm sm:rounded-3xl sm:p-8 md:p-12">
               <CheckCircle
                 size={64}
                 className="mx-auto mb-5 text-green-600"
                 aria-hidden="true"
               />
 
-              <h1 className="mb-3 text-2xl font-bold text-[#173f2b] md:text-3xl">
+              <h1 className="mb-3 text-2xl font-bold text-[#173f2b] sm:text-3xl">
                 অর্ডার সফলভাবে জমা হয়েছে!
               </h1>
 
-              <p className="mb-6 leading-7 text-gray-600">
+              <p className="mb-6 text-sm leading-7 text-gray-600 sm:text-base">
                 আপনার অর্ডারটি গ্রহণ করা হয়েছে। পেমেন্ট যাচাইয়ের পর আমাদের টিম
                 আপনার সঙ্গে যোগাযোগ করবে।
               </p>
 
-              <div className="mb-6 rounded-xl bg-[#f1f7f1] p-5">
+              <div className="mb-6 rounded-xl bg-[#f1f7f1] p-4 sm:p-5">
                 <p className="mb-2 text-sm text-gray-600">আপনার Order Number</p>
 
-                <p className="text-2xl font-bold text-[#1d5638]">
+                <p className="break-all text-xl font-bold text-[#1d5638] sm:text-2xl">
                   #{successOrder.orderNumber}
                 </p>
 
@@ -382,14 +382,14 @@ const Checkout = () => {
 
               <Link
                 to="/products"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#1d5638] px-6 py-3 font-semibold text-white transition hover:bg-[#173f2b]"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d5638] px-6 py-3 font-semibold text-white transition hover:bg-[#173f2b] sm:w-auto"
               >
                 <ShoppingBag size={18} aria-hidden="true" />
                 আরও পণ্য দেখুন
               </Link>
             </div>
           ) : cartItems.length === 0 ? (
-            <div className="mx-auto max-w-xl rounded-3xl bg-white p-10 text-center shadow-sm">
+            <div className="mx-auto w-full max-w-xl rounded-2xl bg-white p-5 text-center shadow-sm sm:rounded-3xl sm:p-10">
               <ShoppingBag
                 size={56}
                 className="mx-auto mb-5 text-gray-400"
@@ -400,14 +400,14 @@ const Checkout = () => {
                 আপনার কার্ট খালি
               </h1>
 
-              <p className="mb-6 text-gray-600">
+              <p className="mb-6 text-sm text-gray-600 sm:text-base">
                 অর্ডার করার জন্য প্রথমে কার্টে পণ্য যোগ করুন।
               </p>
 
-              <div className="flex flex-wrap justify-center gap-3">
+              <div className="flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
                 <Link
                   to="/products"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#1d5638] px-6 py-3 font-semibold text-white hover:bg-[#173f2b]"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d5638] px-6 py-3 font-semibold text-white hover:bg-[#173f2b] sm:w-auto"
                 >
                   <ShoppingBag size={18} aria-hidden="true" />
                   খুচরা পণ্য
@@ -415,7 +415,7 @@ const Checkout = () => {
 
                 <Link
                   to="/paikari"
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#1d5638] px-6 py-3 font-semibold text-[#1d5638] hover:bg-[#1d5638] hover:text-white"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#1d5638] px-6 py-3 font-semibold text-[#1d5638] hover:bg-[#1d5638] hover:text-white sm:w-auto"
                 >
                   <Package size={18} aria-hidden="true" />
                   পাইকারি পণ্য
@@ -424,7 +424,7 @@ const Checkout = () => {
             </div>
           ) : (
             <>
-              <div className="mb-10">
+              <div className="mb-7 sm:mb-10">
                 <Link
                   to="/cart"
                   className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-[#1d5638] hover:underline"
@@ -433,32 +433,35 @@ const Checkout = () => {
                   কার্টে ফিরে যান
                 </Link>
 
-                <h1 className="text-3xl font-bold text-[#173f2b] md:text-4xl">
+                <h1 className="text-2xl font-bold text-[#173f2b] sm:text-3xl md:text-4xl">
                   Checkout
                 </h1>
 
-                <p className="mt-2 text-gray-600">
+                <p className="mt-2 text-sm text-gray-600 sm:text-base">
                   আপনার ডেলিভারি ও পেমেন্টের তথ্য পূরণ করুন।
                 </p>
               </div>
 
               <form
                 onSubmit={handleSubmit}
-                className="grid grid-cols-1 gap-8 lg:grid-cols-3"
+                className="grid min-w-0 grid-cols-1 gap-5 sm:gap-8 lg:grid-cols-3"
               >
-                <div className="space-y-8 lg:col-span-2">
+                <div className="min-w-0 space-y-5 sm:space-y-8 lg:col-span-2">
                   {/* Customer Information */}
-                  <div className="rounded-2xl bg-white p-6 shadow-sm md:p-8">
+                  <div className="min-w-0 rounded-2xl bg-white p-4 shadow-sm sm:p-6 md:p-8">
                     <div className="mb-6 flex items-center gap-3">
-                      <User className="text-[#1d5638]" aria-hidden="true" />
+                      <User
+                        className="shrink-0 text-[#1d5638]"
+                        aria-hidden="true"
+                      />
 
-                      <h2 className="text-xl font-bold text-[#173f2b]">
+                      <h2 className="text-lg font-bold text-[#173f2b] sm:text-xl">
                         কাস্টমারের তথ্য
                       </h2>
                     </div>
 
                     <div className="space-y-5">
-                      <div>
+                      <div className="min-w-0">
                         <label
                           htmlFor="customerName"
                           className="mb-2 block text-sm font-semibold text-gray-700"
@@ -477,11 +480,11 @@ const Checkout = () => {
                           maxLength={100}
                           autoComplete="name"
                           required
-                          className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#1d5638] focus:ring-2 focus:ring-[#1d5638]/10"
+                          className="w-full min-w-0 rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#1d5638] focus:ring-2 focus:ring-[#1d5638]/10"
                         />
                       </div>
 
-                      <div>
+                      <div className="min-w-0">
                         <label
                           htmlFor="phone"
                           className="mb-2 block text-sm font-semibold text-gray-700"
@@ -501,24 +504,27 @@ const Checkout = () => {
                           autoComplete="tel"
                           inputMode="numeric"
                           required
-                          className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#1d5638] focus:ring-2 focus:ring-[#1d5638]/10"
+                          className="w-full min-w-0 rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#1d5638] focus:ring-2 focus:ring-[#1d5638]/10"
                         />
                       </div>
                     </div>
                   </div>
 
                   {/* Delivery Information */}
-                  <div className="rounded-2xl bg-white p-6 shadow-sm md:p-8">
+                  <div className="min-w-0 rounded-2xl bg-white p-4 shadow-sm sm:p-6 md:p-8">
                     <div className="mb-6 flex items-center gap-3">
-                      <MapPin className="text-[#1d5638]" aria-hidden="true" />
+                      <MapPin
+                        className="shrink-0 text-[#1d5638]"
+                        aria-hidden="true"
+                      />
 
-                      <h2 className="text-xl font-bold text-[#173f2b]">
+                      <h2 className="text-lg font-bold text-[#173f2b] sm:text-xl">
                         ডেলিভারি ঠিকানা
                       </h2>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                      <div>
+                    <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2">
+                      <div className="min-w-0">
                         <label
                           htmlFor="district"
                           className="mb-2 block text-sm font-semibold text-gray-700"
@@ -533,7 +539,7 @@ const Checkout = () => {
                           onChange={handleChange}
                           autoComplete="address-level1"
                           required
-                          className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#1d5638] focus:ring-2 focus:ring-[#1d5638]/10"
+                          className="w-full min-w-0 rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#1d5638] focus:ring-2 focus:ring-[#1d5638]/10"
                         >
                           <option value="">জেলা নির্বাচন করুন</option>
 
@@ -545,7 +551,7 @@ const Checkout = () => {
                         </select>
                       </div>
 
-                      <div>
+                      <div className="min-w-0">
                         <label
                           htmlFor="upazila"
                           className="mb-2 block text-sm font-semibold text-gray-700"
@@ -561,11 +567,11 @@ const Checkout = () => {
                           onChange={handleChange}
                           placeholder="আপনার উপজেলা"
                           required
-                          className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#1d5638] focus:ring-2 focus:ring-[#1d5638]/10"
+                          className="w-full min-w-0 rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#1d5638] focus:ring-2 focus:ring-[#1d5638]/10"
                         />
                       </div>
 
-                      <div className="md:col-span-2">
+                      <div className="min-w-0 md:col-span-2">
                         <label
                           htmlFor="address"
                           className="mb-2 block text-sm font-semibold text-gray-700"
@@ -584,32 +590,32 @@ const Checkout = () => {
                           autoComplete="street-address"
                           required
                           rows={4}
-                          className="w-full resize-none rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#1d5638] focus:ring-2 focus:ring-[#1d5638]/10"
+                          className="w-full min-w-0 resize-none rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#1d5638] focus:ring-2 focus:ring-[#1d5638]/10"
                         />
                       </div>
                     </div>
                   </div>
 
                   {/* Payment Information */}
-                  <div className="rounded-2xl bg-white p-6 shadow-sm md:p-8">
+                  <div className="min-w-0 rounded-2xl bg-white p-4 shadow-sm sm:p-6 md:p-8">
                     <div className="mb-6 flex items-center gap-3">
                       <CreditCard
-                        className="text-[#1d5638]"
+                        className="shrink-0 text-[#1d5638]"
                         aria-hidden="true"
                       />
 
-                      <h2 className="text-xl font-bold text-[#173f2b]">
+                      <h2 className="text-lg font-bold text-[#173f2b] sm:text-xl">
                         পেমেন্ট তথ্য
                       </h2>
                     </div>
 
-                    <p className="mb-4 text-sm text-gray-600">
+                    <p className="mb-4 text-sm leading-6 text-gray-600">
                       নিচের যেকোনো একটি Personal Account-এ Send Money করুন।
                     </p>
 
-                    <div className="mb-6 grid grid-cols-2 gap-4">
+                    <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4">
                       <label
-                        className={`cursor-pointer rounded-xl border-2 p-4 text-center transition ${
+                        className={`cursor-pointer rounded-xl border-2 p-3 text-center transition sm:p-4 ${
                           formData.paymentMethod === "bkash"
                             ? "border-pink-500 bg-pink-50"
                             : "border-gray-200"
@@ -632,7 +638,7 @@ const Checkout = () => {
                       </label>
 
                       <label
-                        className={`cursor-pointer rounded-xl border-2 p-4 text-center transition ${
+                        className={`cursor-pointer rounded-xl border-2 p-3 text-center transition sm:p-4 ${
                           formData.paymentMethod === "nagad"
                             ? "border-orange-500 bg-orange-50"
                             : "border-gray-200"
@@ -655,20 +661,20 @@ const Checkout = () => {
                       </label>
                     </div>
 
-                    <div className="mb-6 rounded-xl bg-[#f1f7f1] p-5">
+                    <div className="mb-6 rounded-xl bg-[#f1f7f1] p-4 sm:p-5">
                       <p className="mb-2 text-sm font-medium text-gray-600">
                         Send Money করুন এই নম্বরে
                       </p>
 
                       <div className="flex flex-wrap items-center justify-between gap-3">
-                        <span className="text-2xl font-bold tracking-wide text-[#173f2b]">
+                        <span className="break-all text-xl font-bold tracking-wide text-[#173f2b] sm:text-2xl">
                           {PAYMENT_NUMBER}
                         </span>
 
                         <button
                           type="button"
                           onClick={copyPaymentNumber}
-                          className="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-[#1d5638] shadow-sm hover:bg-gray-50"
+                          className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-[#1d5638] shadow-sm hover:bg-gray-50"
                         >
                           <Copy size={16} aria-hidden="true" />
                           {copied ? "কপি হয়েছে" : "Copy"}
@@ -684,7 +690,7 @@ const Checkout = () => {
                       </p>
                     </div>
 
-                    <div>
+                    <div className="min-w-0">
                       <label
                         htmlFor="transactionId"
                         className="mb-2 block text-sm font-semibold text-gray-700"
@@ -702,7 +708,7 @@ const Checkout = () => {
                         minLength={5}
                         maxLength={30}
                         required
-                        className="w-full rounded-xl border border-gray-200 px-4 py-3 uppercase outline-none focus:border-[#1d5638] focus:ring-2 focus:ring-[#1d5638]/10"
+                        className="w-full min-w-0 rounded-xl border border-gray-200 px-4 py-3 uppercase outline-none focus:border-[#1d5638] focus:ring-2 focus:ring-[#1d5638]/10"
                       />
                     </div>
                   </div>
@@ -710,7 +716,7 @@ const Checkout = () => {
                   {formMessage && (
                     <div
                       role="alert"
-                      className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-700"
+                      className="min-w-0 break-words rounded-xl border border-red-200 bg-red-50 p-3 text-sm leading-6 text-red-700 sm:p-4"
                     >
                       {formMessage}
                     </div>
@@ -718,11 +724,14 @@ const Checkout = () => {
                 </div>
 
                 {/* Order Summary */}
-                <div className="h-fit rounded-2xl bg-white p-6 shadow-sm lg:sticky lg:top-24">
+                <div className="h-fit min-w-0 rounded-2xl bg-white p-4 shadow-sm sm:p-6 lg:sticky lg:top-24">
                   <div className="mb-6 flex items-center gap-3">
-                    <Package className="text-[#1d5638]" aria-hidden="true" />
+                    <Package
+                      className="shrink-0 text-[#1d5638]"
+                      aria-hidden="true"
+                    />
 
-                    <h2 className="text-xl font-bold text-[#173f2b]">
+                    <h2 className="text-lg font-bold text-[#173f2b] sm:text-xl">
                       অর্ডার সারাংশ
                     </h2>
                   </div>
@@ -735,19 +744,19 @@ const Checkout = () => {
                       return (
                         <div
                           key={item.id}
-                          className="flex items-center justify-between gap-3"
+                          className="flex min-w-0 items-center justify-between gap-2 sm:gap-3"
                         >
-                          <div className="flex min-w-0 items-center gap-3">
+                          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                             {item.image ? (
                               <img
                                 src={item.image}
                                 alt={item.name || "পণ্যের ছবি"}
                                 loading="lazy"
                                 decoding="async"
-                                className="h-14 w-14 rounded-lg object-cover"
+                                className="h-12 w-12 shrink-0 rounded-lg object-cover sm:h-14 sm:w-14"
                               />
                             ) : (
-                              <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-gray-100">
+                              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gray-100 sm:h-14 sm:w-14">
                                 <Package
                                   size={22}
                                   className="text-gray-400"
@@ -757,7 +766,7 @@ const Checkout = () => {
                             )}
 
                             <div className="min-w-0">
-                              <p className="truncate text-sm font-semibold text-gray-800">
+                              <p className="break-words text-sm font-semibold text-gray-800">
                                 {item.name}
                               </p>
 
@@ -773,7 +782,7 @@ const Checkout = () => {
                             </div>
                           </div>
 
-                          <p className="shrink-0 text-sm font-bold text-[#173f2b]">
+                          <p className="shrink-0 text-xs font-bold text-[#173f2b] sm:text-sm">
                             {formatPrice(itemTotal)}
                           </p>
                         </div>
@@ -782,14 +791,14 @@ const Checkout = () => {
                   </div>
 
                   <div className="space-y-3 border-t border-gray-100 pt-5">
-                    <div className="flex justify-between text-sm text-gray-600">
+                    <div className="flex justify-between gap-3 text-sm text-gray-600">
                       <span>Subtotal</span>
-                      <span>{formatPrice(cartTotal)}</span>
+                      <span className="shrink-0">{formatPrice(cartTotal)}</span>
                     </div>
 
-                    <div className="flex justify-between text-sm text-gray-600">
+                    <div className="flex justify-between gap-3 text-sm text-gray-600">
                       <span>Delivery Charge</span>
-                      <span>
+                      <span className="shrink-0 text-right">
                         {formData.district
                           ? formatPrice(deliveryFee)
                           : "জেলা নির্বাচন করুন"}
@@ -801,16 +810,18 @@ const Checkout = () => {
                       বিভাগ: ৳১২০।
                     </p>
 
-                    <div className="flex justify-between border-t border-gray-100 pt-4 text-lg font-bold text-[#173f2b]">
+                    <div className="flex justify-between gap-3 border-t border-gray-100 pt-4 text-lg font-bold text-[#173f2b]">
                       <span>সর্বমোট</span>
-                      <span>{formatPrice(totalAmount)}</span>
+                      <span className="shrink-0">
+                        {formatPrice(totalAmount)}
+                      </span>
                     </div>
                   </div>
 
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d5638] px-5 py-4 font-bold text-white transition hover:bg-[#173f2b] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1d5638] px-4 py-4 text-sm font-bold text-white transition hover:bg-[#173f2b] disabled:cursor-not-allowed disabled:opacity-60 sm:px-5 sm:text-base"
                   >
                     {isSubmitting ? (
                       <>

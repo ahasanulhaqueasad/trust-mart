@@ -67,9 +67,9 @@ const AdminDashboard = () => {
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
   const sidebarContent = (
-    <div className="flex h-full flex-col">
-      <div className="flex h-20 items-center gap-3 border-b border-white/10 px-6">
-        <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-white">
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex h-20 shrink-0 items-center gap-3 border-b border-white/10 px-4 sm:px-6">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white">
           <img
             src="/images/logo.png"
             alt="Trust Mart Logo"
@@ -97,8 +97,8 @@ const AdminDashboard = () => {
         </button>
       </div>
 
-      <div className="mx-4 mt-5 flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-500/20 text-green-300">
+      <div className="mx-4 mt-5 flex shrink-0 items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-500/20 text-green-300">
           <ShieldCheck size={21} />
         </div>
 
@@ -107,10 +107,10 @@ const AdminDashboard = () => {
           <p className="text-xs text-green-200">Manage your store</p>
         </div>
 
-        <span className="ml-auto h-2 w-2 rounded-full bg-green-400" />
+        <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-green-400" />
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 py-6">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-6">
         <p className="mb-3 px-3 text-[11px] font-bold uppercase tracking-[2px] text-green-300/60">
           Main Menu
         </p>
@@ -135,11 +135,11 @@ const AdminDashboard = () => {
               >
                 <Icon size={19} />
 
-                <span className="flex-1 font-medium">{item.title}</span>
+                <span className="min-w-0 flex-1 font-medium">{item.title}</span>
 
                 <ChevronRight
                   size={16}
-                  className="opacity-0 transition-opacity group-hover:opacity-70"
+                  className="shrink-0 opacity-0 transition-opacity group-hover:opacity-70"
                 />
               </NavLink>
             );
@@ -147,7 +147,7 @@ const AdminDashboard = () => {
         </nav>
       </div>
 
-      <div className="border-t border-white/10 p-4">
+      <div className="shrink-0 border-t border-white/10 p-4">
         <a
           href="/"
           target="_blank"
@@ -155,7 +155,7 @@ const AdminDashboard = () => {
           className="mb-2 flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-green-100/80 transition hover:bg-white/10 hover:text-white"
         >
           <Store size={19} />
-          <span className="flex-1 font-medium">Visit Website</span>
+          <span className="min-w-0 flex-1 font-medium">Visit Website</span>
           <ExternalLink size={15} />
         </a>
 
@@ -177,11 +177,13 @@ const AdminDashboard = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen overflow-x-hidden bg-gray-100">
+      {/* Desktop Sidebar */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 bg-[#123d32] md:block">
         {sidebarContent}
       </aside>
 
+      {/* Mobile Overlay */}
       {mobileMenuOpen && (
         <button
           type="button"
@@ -191,8 +193,9 @@ const AdminDashboard = () => {
         />
       )}
 
+      {/* Mobile Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-[60] w-72 max-w-[85vw] bg-[#123d32] shadow-2xl transition-transform duration-300 md:hidden ${
+        className={`fixed inset-y-0 left-0 z-[60] flex h-[100dvh] w-72 max-w-[85vw] flex-col overflow-hidden bg-[#123d32] shadow-2xl transition-transform duration-300 md:hidden ${
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
         aria-label="Mobile navigation"
@@ -200,20 +203,22 @@ const AdminDashboard = () => {
         {sidebarContent}
       </aside>
 
-      <div className="min-h-screen md:pl-72">
-        <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-gray-200 bg-white px-4 shadow-sm sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-3">
+      {/* Main Content */}
+      <div className="min-h-screen min-w-0 md:pl-72">
+        {/* Header */}
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-gray-200 bg-white px-3 shadow-sm sm:h-20 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="rounded-xl border border-gray-200 p-2 text-gray-700 transition hover:bg-gray-100 md:hidden"
+              className="shrink-0 rounded-xl border border-gray-200 p-2 text-gray-700 transition hover:bg-gray-100 md:hidden"
               aria-label="Open navigation menu"
             >
               <Menu size={22} />
             </button>
 
             <div className="min-w-0">
-              <h1 className="truncate text-lg font-bold text-gray-800 sm:text-xl">
+              <h1 className="truncate text-base font-bold text-gray-800 sm:text-xl">
                 {currentPage}
               </h1>
               <p className="hidden text-xs text-gray-500 sm:block">
@@ -222,19 +227,20 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <div className="hidden text-right sm:block">
               <p className="text-sm font-semibold text-gray-800">Trust Mart</p>
               <p className="text-xs text-gray-500">Store Administrator</p>
             </div>
 
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#123d32] text-sm font-bold text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#123d32] text-sm font-bold text-white sm:h-10 sm:w-10">
               TM
             </div>
           </div>
         </header>
 
-        <main className="min-h-[calc(100vh-80px)] p-4 sm:p-6 lg:p-8">
+        {/* Page Content */}
+        <main className="min-h-[calc(100vh-64px)] min-w-0 p-3 sm:min-h-[calc(100vh-80px)] sm:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>

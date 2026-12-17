@@ -247,7 +247,7 @@ const ProductDetails = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center">
         <LoaderCircle className="animate-spin text-[#1d5638]" size={42} />
         <p className="text-gray-600">পণ্যের তথ্য লোড হচ্ছে...</p>
       </div>
@@ -285,28 +285,28 @@ const ProductDetails = () => {
         }
       />
 
-      <section className="bg-[#f8faf7] py-10 md:py-16">
-        <div className="mx-auto max-w-7xl px-4">
+      <section className="w-full overflow-hidden bg-[#f8faf7] py-8 sm:py-10 md:py-16">
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-5 lg:px-8">
           <Link
             to="/products"
-            className="mb-8 inline-flex items-center gap-2 font-medium text-[#1d5638] transition hover:gap-3"
+            className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-[#1d5638] transition hover:gap-3 sm:mb-8 sm:text-base"
           >
             <ArrowLeft size={18} />
             সকল পণ্যে ফিরে যান
           </Link>
 
-          <div className="grid grid-cols-1 gap-10 rounded-3xl bg-white p-5 shadow-sm md:grid-cols-2 md:gap-12 md:p-10">
+          <div className="grid min-w-0 grid-cols-1 gap-6 rounded-2xl bg-white p-3 shadow-sm sm:gap-8 sm:rounded-3xl sm:p-5 md:grid-cols-2 md:gap-10 md:p-8 lg:gap-12 lg:p-10">
             {/* Product Image */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="overflow-hidden rounded-2xl bg-[#f5f6ef]"
+              className="min-w-0 overflow-hidden rounded-xl bg-[#f5f6ef] sm:rounded-2xl"
             >
               <img
                 src={product.image || "/images/product-placeholder.png"}
                 alt={product.name}
                 title={product.name}
-                className="h-full max-h-[550px] min-h-[300px] w-full object-cover"
+                className="h-[280px] w-full object-cover sm:h-[380px] md:h-full md:min-h-[400px] md:max-h-[550px]"
               />
             </motion.div>
 
@@ -315,37 +315,39 @@ const ProductDetails = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="flex flex-col justify-center"
+              className="flex min-w-0 flex-col justify-center"
             >
-              <span className="mb-4 w-fit rounded-full bg-green-50 px-4 py-2 text-sm font-semibold text-[#1d5638]">
+              <span className="mb-3 w-fit max-w-full break-words rounded-full bg-green-50 px-3 py-2 text-xs font-semibold text-[#1d5638] sm:mb-4 sm:px-4 sm:text-sm">
                 {product.category}
               </span>
 
-              <h1 className="text-3xl font-bold leading-tight text-[#173f2b] md:text-4xl">
+              <h1 className="break-words text-2xl font-bold leading-tight text-[#173f2b] sm:text-3xl md:text-4xl">
                 {product.name}
               </h1>
 
-              <p className="mt-5 whitespace-pre-line text-base leading-8 text-gray-600">
+              <p className="mt-4 whitespace-pre-line break-words text-sm leading-7 text-gray-600 sm:mt-5 sm:text-base sm:leading-8">
                 {product.description ||
                   "এই পণ্য সম্পর্কে বিস্তারিত জানতে আমাদের সঙ্গে যোগাযোগ করুন।"}
               </p>
 
               {/* Price */}
-              <div className="my-6 border-y border-gray-100 py-6">
+              <div className="my-5 border-y border-gray-100 py-5 sm:my-6 sm:py-6">
                 <div className="flex flex-wrap items-baseline gap-2">
-                  <span className="text-4xl font-bold text-[#1d5638]">
+                  <span className="text-3xl font-bold text-[#1d5638] sm:text-4xl">
                     ৳{product.price.toLocaleString("bn-BD")}
                   </span>
 
-                  <span className="text-gray-500">/ {product.unit}</span>
+                  <span className="text-sm text-gray-500 sm:text-base">
+                    / {product.unit}
+                  </span>
                 </div>
 
                 <p
-                  className={`mt-4 flex items-center gap-2 text-sm font-semibold ${
+                  className={`mt-4 flex flex-wrap items-center gap-2 text-sm font-semibold ${
                     isOutOfStock ? "text-red-600" : "text-green-700"
                   }`}
                 >
-                  <Package size={18} />
+                  <Package size={18} className="shrink-0" />
 
                   {isOutOfStock
                     ? "বর্তমানে স্টক শেষ"
@@ -357,12 +359,12 @@ const ProductDetails = () => {
 
               {/* Quantity Selector */}
               {!isOutOfStock && (
-                <div className="mb-6">
-                  <p className="mb-3 font-semibold text-gray-800">
+                <div className="mb-5 sm:mb-6">
+                  <p className="mb-3 text-sm font-semibold text-gray-800 sm:text-base">
                     পরিমাণ নির্বাচন করুন
                   </p>
 
-                  <div className="flex w-fit items-center overflow-hidden rounded-xl border border-gray-200">
+                  <div className="flex w-fit max-w-full items-center overflow-hidden rounded-xl border border-gray-200">
                     <button
                       type="button"
                       onClick={() => handleQuantityChange(quantity - 1)}
@@ -392,11 +394,13 @@ const ProductDetails = () => {
 
               {/* Total Price */}
               {!isOutOfStock && (
-                <div className="mb-6 rounded-xl bg-[#f5f8f3] p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="font-medium text-gray-600">মোট মূল্য</span>
+                <div className="mb-5 rounded-xl bg-[#f5f8f3] p-3 sm:mb-6 sm:p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-sm font-medium text-gray-600 sm:text-base">
+                      মোট মূল্য
+                    </span>
 
-                    <span className="text-2xl font-bold text-[#1d5638]">
+                    <span className="text-xl font-bold text-[#1d5638] sm:text-2xl">
                       ৳{(product.price * quantity).toLocaleString("bn-BD")}
                     </span>
                   </div>
@@ -408,7 +412,7 @@ const ProductDetails = () => {
                 type="button"
                 onClick={handleAddToCart}
                 disabled={isOutOfStock || !addToCart}
-                className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#1d5638] px-6 py-4 font-bold text-white transition hover:bg-[#173f2b] disabled:cursor-not-allowed disabled:bg-gray-400"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d5638] px-4 py-3.5 text-sm font-bold text-white transition hover:bg-[#173f2b] disabled:cursor-not-allowed disabled:bg-gray-400 sm:gap-3 sm:px-6 sm:py-4 sm:text-base"
               >
                 {added ? (
                   <>
@@ -432,22 +436,22 @@ const ProductDetails = () => {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 flex w-full items-center justify-center gap-3 rounded-xl bg-[#173f2b] px-6 py-4 font-bold text-white transition hover:bg-[#245d3d]"
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#173f2b] px-4 py-3.5 text-sm font-bold text-white transition hover:bg-[#245d3d] sm:gap-3 sm:px-6 sm:py-4 sm:text-base"
               >
                 <MessageCircle size={21} />
                 WhatsApp-এ অর্ডার করুন
               </a>
 
               {/* Service Features */}
-              <div className="mt-8 grid grid-cols-2 gap-4 border-t border-gray-100 pt-6">
-                <div className="flex items-center gap-3">
+              <div className="mt-6 grid grid-cols-1 gap-4 border-t border-gray-100 pt-5 sm:mt-8 sm:grid-cols-2 sm:pt-6">
+                <div className="flex min-w-0 items-center gap-3">
                   <Truck className="shrink-0 text-[#1d5638]" size={24} />
                   <span className="text-sm font-medium text-gray-600">
                     সারা দেশে ডেলিভারি
                   </span>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex min-w-0 items-center gap-3">
                   <ShieldCheck className="shrink-0 text-[#1d5638]" size={24} />
                   <span className="text-sm font-medium text-gray-600">
                     মানসম্মত পণ্য
@@ -458,14 +462,14 @@ const ProductDetails = () => {
           </div>
 
           {/* Customer Reviews */}
-          <section className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-2">
+          <section className="mt-8 grid min-w-0 grid-cols-1 gap-5 sm:mt-12 sm:gap-8 lg:grid-cols-2">
             {/* Review Form */}
-            <div className="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm md:p-8">
-              <div className="mb-6">
-                <span className="text-sm font-semibold text-[#1d5638]">
+            <div className="min-w-0 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6 md:p-8">
+              <div className="mb-5 sm:mb-6">
+                <span className="text-xs font-semibold text-[#1d5638] sm:text-sm">
                   CUSTOMER FEEDBACK
                 </span>
-                <h2 className="mt-2 text-2xl font-bold text-[#173f2b]">
+                <h2 className="mt-2 break-words text-xl font-bold text-[#173f2b] sm:text-2xl">
                   আপনার অভিজ্ঞতা জানান
                 </h2>
                 <p className="mt-2 text-sm leading-6 text-gray-500">
@@ -476,20 +480,20 @@ const ProductDetails = () => {
               {reviewError && (
                 <div
                   role="alert"
-                  className="mb-5 flex gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                  className="mb-5 flex min-w-0 gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
                 >
                   <AlertCircle size={18} className="shrink-0" />
-                  {reviewError}
+                  <span className="min-w-0 break-words">{reviewError}</span>
                 </div>
               )}
 
               {reviewSuccess && (
                 <div
                   role="status"
-                  className="mb-5 flex gap-2 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-700"
+                  className="mb-5 flex min-w-0 gap-2 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-700"
                 >
                   <Check size={18} className="shrink-0" />
-                  {reviewSuccess}
+                  <span className="min-w-0 break-words">{reviewSuccess}</span>
                 </div>
               )}
 
@@ -509,7 +513,7 @@ const ProductDetails = () => {
                     placeholder="আপনার নাম লিখুন"
                     maxLength={100}
                     required
-                    className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[#1d5638] focus:ring-2 focus:ring-green-100"
+                    className="w-full min-w-0 rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[#1d5638] focus:ring-2 focus:ring-green-100"
                   />
                 </div>
 
@@ -527,7 +531,7 @@ const ProductDetails = () => {
                     onChange={(event) => setReviewPhone(event.target.value)}
                     placeholder="01XXXXXXXXX"
                     maxLength={30}
-                    className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[#1d5638] focus:ring-2 focus:ring-green-100"
+                    className="w-full min-w-0 rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[#1d5638] focus:ring-2 focus:ring-green-100"
                   />
                 </div>
 
@@ -536,7 +540,7 @@ const ProductDetails = () => {
                     আপনার Rating *
                   </label>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1 sm:gap-2">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <button
                         key={star}
@@ -547,7 +551,7 @@ const ProductDetails = () => {
                         className="rounded-md p-1 transition hover:scale-110"
                       >
                         <Star
-                          size={30}
+                          size={26}
                           fill={star <= reviewRating ? "currentColor" : "none"}
                           className={
                             star <= reviewRating
@@ -558,7 +562,7 @@ const ProductDetails = () => {
                       </button>
                     ))}
 
-                    <span className="ml-2 text-sm font-semibold text-gray-600">
+                    <span className="ml-1 text-sm font-semibold text-gray-600 sm:ml-2">
                       {reviewRating}/5
                     </span>
                   </div>
@@ -580,7 +584,7 @@ const ProductDetails = () => {
                     minLength={5}
                     maxLength={2000}
                     required
-                    className="w-full resize-y rounded-xl border border-gray-200 px-4 py-3 text-sm leading-6 outline-none transition focus:border-[#1d5638] focus:ring-2 focus:ring-green-100"
+                    className="w-full min-w-0 resize-y rounded-xl border border-gray-200 px-4 py-3 text-sm leading-6 outline-none transition focus:border-[#1d5638] focus:ring-2 focus:ring-green-100"
                   />
                   <p className="mt-1 text-right text-xs text-gray-400">
                     {reviewComment.length}/2000
@@ -590,7 +594,7 @@ const ProductDetails = () => {
                 <button
                   type="submit"
                   disabled={reviewSubmitting}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d5638] px-5 py-4 font-bold text-white transition hover:bg-[#173f2b] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d5638] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#173f2b] disabled:cursor-not-allowed disabled:opacity-60 sm:py-4 sm:text-base"
                 >
                   {reviewSubmitting ? (
                     <>
@@ -612,24 +616,24 @@ const ProductDetails = () => {
             </div>
 
             {/* Approved Reviews List */}
-            <div className="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm md:p-8">
-              <div className="mb-6 flex items-center justify-between gap-3">
-                <div>
-                  <span className="text-sm font-semibold text-[#1d5638]">
+            <div className="min-w-0 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6 md:p-8">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
+                <div className="min-w-0">
+                  <span className="text-xs font-semibold text-[#1d5638] sm:text-sm">
                     CUSTOMER REVIEWS
                   </span>
-                  <h2 className="mt-2 text-2xl font-bold text-[#173f2b]">
+                  <h2 className="mt-2 break-words text-xl font-bold text-[#173f2b] sm:text-2xl">
                     গ্রাহকদের মতামত
                   </h2>
                 </div>
 
-                <div className="rounded-xl bg-green-50 px-3 py-2 text-sm font-bold text-[#1d5638]">
+                <div className="shrink-0 rounded-xl bg-green-50 px-3 py-2 text-xs font-bold text-[#1d5638] sm:text-sm">
                   {reviews.length.toLocaleString("bn-BD")} Reviews
                 </div>
               </div>
 
               {reviewsLoading ? (
-                <div className="flex min-h-48 items-center justify-center gap-3 text-gray-500">
+                <div className="flex min-h-48 items-center justify-center gap-3 text-sm text-gray-500">
                   <LoaderCircle
                     size={23}
                     className="animate-spin text-[#1d5638]"
@@ -637,7 +641,7 @@ const ProductDetails = () => {
                   Review লোড হচ্ছে...
                 </div>
               ) : reviews.length === 0 ? (
-                <div className="flex min-h-48 flex-col items-center justify-center rounded-2xl bg-[#f8faf7] px-5 text-center">
+                <div className="flex min-h-48 flex-col items-center justify-center rounded-2xl bg-[#f8faf7] px-4 text-center">
                   <MessageCircle size={38} className="mb-3 text-gray-300" />
                   <h3 className="font-bold text-gray-700">
                     এখনো কোনো Review নেই
@@ -651,26 +655,26 @@ const ProductDetails = () => {
                   {reviews.map((review) => (
                     <article
                       key={review.id}
-                      className="rounded-2xl border border-gray-100 p-5"
+                      className="min-w-0 rounded-2xl border border-gray-100 p-3 sm:p-5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-50 text-[#1d5638]">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-50 text-[#1d5638]">
                             <User size={19} />
                           </div>
 
-                          <div>
-                            <h3 className="font-bold text-gray-800">
+                          <div className="min-w-0">
+                            <h3 className="break-words font-bold text-gray-800">
                               {review.customer_name}
                             </h3>
-                            <p className="mt-1 flex items-center gap-1 text-xs text-gray-400">
-                              <CalendarDays size={13} />
+                            <p className="mt-1 flex flex-wrap items-center gap-1 text-xs text-gray-400">
+                              <CalendarDays size={13} className="shrink-0" />
                               {formatDate(review.created_at)}
                             </p>
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-1">
+                        <div className="flex shrink-0 items-center gap-1">
                           {Array.from({ length: 5 }).map((_, index) => (
                             <Star
                               key={index}

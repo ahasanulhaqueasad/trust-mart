@@ -196,7 +196,7 @@ const Products = () => {
       />
 
       {/* PREMIUM PRODUCTS HERO BANNER */}
-      <section className="relative isolate flex min-h-[570px] items-center overflow-hidden bg-[#0b2d1c] sm:min-h-[640px] lg:min-h-[700px]">
+      <section className="relative isolate flex min-h-[480px] w-full items-center overflow-hidden bg-[#0b2d1c] sm:min-h-[570px] md:min-h-[640px] lg:min-h-[700px]">
         <motion.div
           initial={{ scale: 1.12 }}
           animate={{ scale: 1 }}
@@ -231,7 +231,7 @@ const Products = () => {
             repeat: Infinity,
             ease: "easeInOut",
           }}
-          className="pointer-events-none absolute right-[8%] top-[10%] z-[1] h-72 w-72 rounded-full bg-[#efc66f]/20 blur-[100px]"
+          className="pointer-events-none absolute right-[8%] top-[10%] z-[1] h-48 w-48 rounded-full bg-[#efc66f]/20 blur-[80px] sm:h-72 sm:w-72 sm:blur-[100px]"
         />
 
         {/* Animated Decorative Circles */}
@@ -242,12 +242,12 @@ const Products = () => {
             repeat: Infinity,
             ease: "linear",
           }}
-          className="pointer-events-none absolute -right-36 top-10 z-[1] h-[450px] w-[450px] rounded-full border border-[#efc66f]/20 sm:h-[650px] sm:w-[650px]"
+          className="pointer-events-none absolute -right-28 top-10 z-[1] h-[300px] w-[300px] rounded-full border border-[#efc66f]/20 sm:-right-36 sm:h-[450px] sm:w-[450px] md:h-[650px] md:w-[650px]"
         >
           <div className="absolute left-20 top-16 h-4 w-4 rounded-full bg-[#efc66f] shadow-[0_0_25px_#efc66f]" />
         </motion.div>
 
-        <div className="pointer-events-none absolute -right-20 top-24 z-[1] h-[340px] w-[340px] rounded-full border border-white/10 sm:h-[490px] sm:w-[490px]" />
+        <div className="pointer-events-none absolute -right-20 top-24 z-[1] h-[240px] w-[240px] rounded-full border border-white/10 sm:h-[340px] sm:w-[340px] md:h-[490px] md:w-[490px]" />
 
         {/* Floating Leaves */}
         <motion.div
@@ -281,7 +281,7 @@ const Products = () => {
         </motion.div>
 
         {/* Hero Content */}
-        <div className="container relative z-10 mx-auto px-5 py-24 lg:px-8 lg:py-28">
+        <div className="container relative z-10 mx-auto w-full px-4 py-16 sm:px-5 sm:py-20 md:py-24 lg:px-8 lg:py-28">
           <motion.div
             initial={{ opacity: 0, x: -45 }}
             animate={{ opacity: 1, x: 0 }}
@@ -297,17 +297,17 @@ const Products = () => {
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
-              className="mb-8 inline-flex items-center gap-3 rounded-full border border-[#efc66f]/50 bg-[#efc66f]/10 px-5 py-3 shadow-lg shadow-black/10 backdrop-blur-xl"
+              className="mb-6 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-[#efc66f]/50 bg-[#efc66f]/10 px-3 py-2 shadow-lg shadow-black/10 backdrop-blur-xl sm:mb-8 sm:gap-3 sm:px-5 sm:py-3"
             >
-              <Sparkles size={18} className="text-[#efc66f]" />
+              <Sparkles size={18} className="shrink-0 text-[#efc66f]" />
 
-              <span className="text-xs font-extrabold tracking-[1.5px] text-[#f8e7bd] sm:text-sm">
+              <span className="text-[10px] font-extrabold tracking-[1px] text-[#f8e7bd] sm:text-sm sm:tracking-[1.5px]">
                 TRUST MART · OUR COLLECTION
               </span>
             </motion.div>
 
             {/* Heading */}
-            <h1 className="text-4xl font-black leading-[1.25] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
+            <h1 className="text-3xl font-black leading-[1.25] tracking-tight text-white sm:text-4xl md:text-6xl lg:text-7xl">
               আপনার পছন্দের
               <motion.span
                 initial={{ opacity: 0, y: 25 }}
@@ -330,17 +330,17 @@ const Products = () => {
                 duration: 1,
                 delay: 0.9,
               }}
-              className="mt-5 h-1.5 rounded-full bg-gradient-to-r from-[#efc66f] to-transparent"
+              className="mt-4 h-1.5 rounded-full bg-gradient-to-r from-[#efc66f] to-transparent sm:mt-5"
             />
 
             {/* Description */}
-            <p className="mt-7 max-w-2xl text-base leading-8 text-white/90 sm:text-lg sm:leading-9">
+            <p className="mt-5 max-w-2xl text-sm leading-7 text-white/90 sm:mt-7 sm:text-base sm:leading-8 md:text-lg md:leading-9">
               প্রকৃতির বিশুদ্ধতা, যত্ন এবং মানের সমন্বয়ে সাজানো আমাদের পণ্য
               সংগ্রহ। আপনার প্রয়োজনীয় পণ্যটি বেছে নিন Trust Mart-এর সঙ্গে।
             </p>
 
             {/* Trust Features */}
-            <div className="mt-8 flex flex-wrap gap-x-7 gap-y-4">
+            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-3 sm:mt-8 sm:gap-x-7 sm:gap-y-4">
               {[
                 {
                   icon: ShieldCheck,
@@ -365,13 +365,13 @@ const Products = () => {
                     transition={{
                       delay: 0.8 + index * 0.15,
                     }}
-                    className="flex items-center gap-2.5 text-sm font-semibold text-white/90"
+                    className="flex min-w-0 items-center gap-2 text-xs font-semibold text-white/90 sm:gap-2.5 sm:text-sm"
                   >
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#efc66f]/40 bg-[#efc66f]/10 text-[#efc66f]">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#efc66f]/40 bg-[#efc66f]/10 text-[#efc66f] sm:h-9 sm:w-9">
                       <Icon size={17} />
                     </span>
 
-                    {feature.label}
+                    <span>{feature.label}</span>
                   </motion.div>
                 );
               })}
@@ -386,13 +386,13 @@ const Products = () => {
                 scale: 1.03,
               }}
               whileTap={{ scale: 0.96 }}
-              className="group relative mt-10 inline-flex items-center gap-4 overflow-hidden rounded-full bg-gradient-to-r from-[#f7d77e] via-[#efc66f] to-[#dcae4d] px-8 py-4 text-base font-extrabold text-[#173f2b] shadow-[0_10px_35px_rgba(239,198,111,0.25)] transition-all duration-300 hover:shadow-[0_12px_45px_rgba(239,198,111,0.45)]"
+              className="group relative mt-8 inline-flex w-full max-w-xs items-center justify-center gap-3 overflow-hidden rounded-full bg-gradient-to-r from-[#f7d77e] via-[#efc66f] to-[#dcae4d] px-6 py-3.5 text-sm font-extrabold text-[#173f2b] shadow-[0_10px_35px_rgba(239,198,111,0.25)] transition-all duration-300 hover:shadow-[0_12px_45px_rgba(239,198,111,0.45)] sm:mt-10 sm:w-auto sm:justify-start sm:gap-4 sm:px-8 sm:py-4 sm:text-base"
             >
               <span className="absolute inset-0 -translate-x-full bg-white/30 transition-transform duration-700 group-hover:translate-x-full" />
 
               <span className="relative">পণ্য দেখুন</span>
 
-              <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-[#173f2b] text-[#efc66f] transition-transform duration-300 group-hover:translate-y-1">
+              <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#173f2b] text-[#efc66f] transition-transform duration-300 group-hover:translate-y-1">
                 <ArrowDown size={17} />
               </span>
             </motion.button>
@@ -406,14 +406,14 @@ const Products = () => {
       {/* PRODUCTS SECTION */}
       <section
         id="products-list"
-        className="relative overflow-hidden bg-[#f7f7f0] py-20 lg:py-28"
+        className="relative w-full overflow-hidden bg-[#f7f7f0] py-14 sm:py-16 lg:py-28"
       >
         {/* Background Decorations */}
         <div className="pointer-events-none absolute -left-40 top-20 h-80 w-80 rounded-full bg-[#d6e5d5]/40 blur-3xl" />
 
         <div className="pointer-events-none absolute -right-40 bottom-20 h-96 w-96 rounded-full bg-[#efc66f]/15 blur-3xl" />
 
-        <div className="container relative z-10 mx-auto px-4 lg:px-8">
+        <div className="container relative z-10 mx-auto w-full min-w-0 px-4 sm:px-5 lg:px-8">
           <SectionTitle
             subtitle="TRUST MART COLLECTION"
             title="পছন্দের পণ্য বেছে নিন"
@@ -427,7 +427,7 @@ const Products = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
-              className="mb-12 grid grid-cols-1 gap-4 sm:grid-cols-3"
+              className="mb-8 grid min-w-0 grid-cols-1 gap-3 sm:mb-12 sm:grid-cols-3 sm:gap-4"
             >
               {[
                 {
@@ -455,20 +455,20 @@ const Products = () => {
                   <motion.div
                     key={item.title}
                     whileHover={{ y: -5 }}
-                    className="group flex items-center gap-4 rounded-2xl border border-[#e5e8df] bg-white p-5 shadow-sm transition-all duration-300 hover:border-[#efc66f]/60 hover:shadow-xl hover:shadow-[#173f2b]/5"
+                    className="group flex min-w-0 items-center gap-3 rounded-2xl border border-[#e5e8df] bg-white p-4 shadow-sm transition-all duration-300 hover:border-[#efc66f]/60 hover:shadow-xl hover:shadow-[#173f2b]/5 sm:gap-4 sm:p-5"
                   >
                     <div
-                      className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${item.color} transition-transform duration-300 group-hover:scale-110`}
+                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl sm:h-14 sm:w-14 ${item.color} transition-transform duration-300 group-hover:scale-110`}
                     >
                       <Icon size={25} />
                     </div>
 
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-sm font-medium text-gray-500">
                         {item.title}
                       </p>
 
-                      <p className="mt-1 text-3xl font-black text-[#173f2b]">
+                      <p className="mt-1 text-2xl font-black text-[#173f2b] sm:text-3xl">
                         {item.value}
                       </p>
                     </div>
@@ -481,7 +481,7 @@ const Products = () => {
           {/* Loading State */}
           {loading && (
             <div
-              className="flex min-h-[350px] flex-col items-center justify-center rounded-3xl border border-[#e6e9df] bg-white"
+              className="flex min-h-[280px] flex-col items-center justify-center rounded-2xl border border-[#e6e9df] bg-white px-4 text-center sm:min-h-[350px] sm:rounded-3xl"
               role="status"
               aria-live="polite"
             >
@@ -491,7 +491,7 @@ const Products = () => {
                 <ShoppingBag size={23} className="text-[#173f2b]" />
               </div>
 
-              <p className="mt-6 text-lg font-bold text-[#173f2b]">
+              <p className="mt-6 text-base font-bold text-[#173f2b] sm:text-lg">
                 পণ্য লোড হচ্ছে...
               </p>
 
@@ -503,23 +503,23 @@ const Products = () => {
 
           {/* Product Error State */}
           {!loading && error && (
-            <div className="rounded-3xl border border-red-100 bg-white px-5 py-16 text-center shadow-sm">
+            <div className="rounded-2xl border border-red-100 bg-white px-4 py-12 text-center shadow-sm sm:rounded-3xl sm:px-5 sm:py-16">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 text-red-500">
                 <ShoppingBag size={30} />
               </div>
 
-              <h3 className="mt-5 text-xl font-bold text-[#173f2b]">
+              <h3 className="mt-5 text-lg font-bold text-[#173f2b] sm:text-xl">
                 পণ্য লোড করা সম্ভব হয়নি
               </h3>
 
-              <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-gray-500">
+              <p className="mx-auto mt-2 max-w-md break-words text-sm leading-7 text-gray-500">
                 {error}
               </p>
 
               <button
                 type="button"
                 onClick={handleRetry}
-                className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#173f2b] px-7 py-3.5 font-bold text-white transition hover:bg-[#245b3b]"
+                className="mt-7 inline-flex w-full max-w-xs items-center justify-center gap-2 rounded-full bg-[#173f2b] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#245b3b] sm:w-auto sm:px-7"
               >
                 <RefreshCw size={17} />
                 আবার চেষ্টা করুন
@@ -529,7 +529,7 @@ const Products = () => {
 
           {/* Category Loading Warning */}
           {!loading && !error && categoryError && (
-            <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-800">
+            <div className="mb-6 break-words rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-800 sm:px-5 sm:py-4">
               {categoryError}
             </div>
           )}
@@ -539,18 +539,18 @@ const Products = () => {
             <>
               {/* Category Filters */}
               {visibleCategories.length > 1 && (
-                <div className="mb-10">
-                  <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <h3 className="flex items-center gap-2 text-lg font-extrabold text-[#173f2b]">
+                <div className="mb-8 sm:mb-10">
+                  <div className="mb-5 flex flex-col items-start justify-between gap-3 sm:mb-6 sm:flex-row sm:items-center">
+                    <div className="min-w-0">
+                      <h3 className="flex items-center gap-2 text-base font-extrabold text-[#173f2b] sm:text-lg">
                         <SlidersHorizontal
                           size={20}
-                          className="text-[#b68a35]"
+                          className="shrink-0 text-[#b68a35]"
                         />
                         ক্যাটাগরি অনুযায়ী পণ্য
                       </h3>
 
-                      <p className="mt-1 text-sm text-gray-500">
+                      <p className="mt-1 text-xs text-gray-500 sm:text-sm">
                         আপনার পছন্দের ক্যাটাগরি নির্বাচন করুন
                       </p>
                     </div>
@@ -559,7 +559,7 @@ const Products = () => {
                       <button
                         type="button"
                         onClick={() => setSelectedCategory("all")}
-                        className="rounded-full border border-[#efc66f]/50 bg-[#efc66f]/10 px-4 py-2 text-sm font-bold text-[#173f2b] transition hover:bg-[#efc66f]/30"
+                        className="w-full rounded-full border border-[#efc66f]/50 bg-[#efc66f]/10 px-4 py-2 text-sm font-bold text-[#173f2b] transition hover:bg-[#efc66f]/30 sm:w-auto"
                       >
                         সব পণ্য দেখুন
                       </button>
@@ -567,7 +567,7 @@ const Products = () => {
                   </div>
 
                   <div
-                    className="flex gap-3 overflow-x-auto pb-4"
+                    className="flex gap-2.5 overflow-x-auto pb-4 sm:gap-3"
                     aria-label="পণ্যের ক্যাটাগরি নির্বাচন"
                   >
                     {visibleCategories.map((category) => {
@@ -588,7 +588,7 @@ const Products = () => {
                           whileTap={{ scale: 0.96 }}
                           onClick={() => setSelectedCategory(category.slug)}
                           aria-pressed={isActive}
-                          className={`flex shrink-0 items-center gap-2 rounded-full border px-5 py-3 text-sm font-bold transition-all duration-300 ${
+                          className={`flex shrink-0 items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-bold transition-all duration-300 sm:px-5 sm:py-3 sm:text-sm ${
                             isActive
                               ? "border-[#173f2b] bg-[#173f2b] text-white shadow-lg shadow-[#173f2b]/15"
                               : "border-[#e3e6dc] bg-white text-gray-600 hover:border-[#efc66f] hover:bg-[#fffaf0] hover:text-[#173f2b]"
@@ -614,18 +614,18 @@ const Products = () => {
 
               {/* Selected Category */}
               {products.length > 0 && (
-                <div className="mb-7 flex flex-wrap items-center justify-between gap-3 border-b border-[#e3e6dc] pb-5">
-                  <div>
-                    <p className="text-sm font-medium text-gray-500">
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#e3e6dc] pb-4 sm:mb-7 sm:pb-5">
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-gray-500 sm:text-sm">
                       আপনি দেখছেন
                     </p>
 
-                    <h3 className="mt-1 text-xl font-extrabold text-[#173f2b]">
+                    <h3 className="mt-1 break-words text-lg font-extrabold text-[#173f2b] sm:text-xl">
                       {selectedCategoryName}
                     </h3>
                   </div>
 
-                  <div className="rounded-full border border-[#efc66f]/40 bg-[#efc66f]/15 px-4 py-2 text-sm font-bold text-[#173f2b]">
+                  <div className="shrink-0 rounded-full border border-[#efc66f]/40 bg-[#efc66f]/15 px-3 py-2 text-xs font-bold text-[#173f2b] sm:px-4 sm:text-sm">
                     {filteredProducts.length} টি পণ্য
                   </div>
                 </div>
@@ -635,7 +635,7 @@ const Products = () => {
               {filteredProducts.length > 0 ? (
                 <motion.div
                   layout
-                  className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-7 lg:grid-cols-3 xl:gap-8"
+                  className="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-7 xl:gap-8"
                 >
                   <AnimatePresence mode="popLayout">
                     {filteredProducts.map((product, index) => (
@@ -649,6 +649,7 @@ const Products = () => {
                           duration: 0.35,
                           delay: Math.min(index * 0.04, 0.2),
                         }}
+                        className="min-w-0"
                       >
                         <ProductCard product={product} />
                       </motion.div>
@@ -656,12 +657,12 @@ const Products = () => {
                   </AnimatePresence>
                 </motion.div>
               ) : (
-                <div className="rounded-3xl border border-[#e6e9df] bg-white px-5 py-16 text-center shadow-sm">
-                  <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#173f2b]/10 text-[#173f2b]">
+                <div className="rounded-2xl border border-[#e6e9df] bg-white px-4 py-12 text-center shadow-sm sm:rounded-3xl sm:px-5 sm:py-16">
+                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#173f2b]/10 text-[#173f2b] sm:h-20 sm:w-20">
                     <Search size={34} />
                   </div>
 
-                  <h3 className="mt-6 text-xl font-extrabold text-[#173f2b]">
+                  <h3 className="mt-5 break-words text-lg font-extrabold text-[#173f2b] sm:mt-6 sm:text-xl">
                     {products.length === 0
                       ? "এখনো কোনো পণ্য যোগ করা হয়নি"
                       : "এই ক্যাটাগরিতে কোনো পণ্য পাওয়া যায়নি"}
@@ -677,7 +678,7 @@ const Products = () => {
                     <button
                       type="button"
                       onClick={() => setSelectedCategory("all")}
-                      className="mt-7 rounded-full bg-[#173f2b] px-7 py-3 font-bold text-white transition hover:bg-[#245b3b]"
+                      className="mt-7 w-full max-w-xs rounded-full bg-[#173f2b] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#245b3b] sm:w-auto"
                     >
                       সব পণ্য দেখুন
                     </button>

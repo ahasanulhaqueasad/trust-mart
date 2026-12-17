@@ -491,21 +491,21 @@ const AdminSettings = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-[350px] items-center justify-center">
+      <div className="flex min-h-[350px] items-center justify-center px-4">
         <LoaderCircle className="animate-spin text-green-700" size={32} />
-        <span className="ml-3 text-gray-600">সেটিংস লোড হচ্ছে...</span>
+        <span className="ml-3 text-sm text-gray-600">সেটিংস লোড হচ্ছে...</span>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="w-full min-w-0 space-y-5 sm:space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
             Store Settings
           </h1>
-          <p className="mt-2 text-sm text-gray-500">
+          <p className="mt-2 text-sm leading-6 text-gray-500">
             আপনার অনলাইন স্টোরের সাধারণ তথ্য ও যোগাযোগের বিবরণ পরিচালনা করুন।
           </p>
         </div>
@@ -514,7 +514,7 @@ const AdminSettings = () => {
           type="button"
           onClick={fetchSettings}
           disabled={saving || uploading}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50 sm:w-auto sm:shrink-0"
         >
           <RefreshCw size={17} />
           Refresh
@@ -524,7 +524,7 @@ const AdminSettings = () => {
       {message.text && (
         <div
           role="alert"
-          className={`flex items-start gap-3 rounded-xl p-4 text-sm ${
+          className={`flex items-start gap-3 rounded-xl p-3 text-sm sm:p-4 ${
             message.type === "success"
               ? "bg-green-50 text-green-800"
               : "bg-red-50 text-red-700"
@@ -535,26 +535,26 @@ const AdminSettings = () => {
           ) : (
             <AlertCircle size={19} className="shrink-0" />
           )}
-          <p>{message.text}</p>
+          <p className="min-w-0 break-words">{message.text}</p>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6">
         {/* General Information */}
-        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7">
+        <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-7">
           <h2 className="mb-1 text-lg font-bold text-gray-900">
             General Information
           </h2>
-          <p className="mb-6 text-sm text-gray-500">
+          <p className="mb-5 text-sm text-gray-500 sm:mb-6">
             স্টোরের নাম, স্লোগান এবং লোগোর তথ্য।
           </p>
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
             {fields.slice(0, 2).map((field) => {
               const Icon = field.icon;
 
               return (
-                <div key={field.name}>
+                <div key={field.name} className="min-w-0">
                   <label
                     htmlFor={field.name}
                     className="mb-2 block text-sm font-semibold text-gray-700"
@@ -578,7 +578,7 @@ const AdminSettings = () => {
                       onChange={handleChange}
                       placeholder={field.placeholder}
                       required={field.required}
-                      className="w-full rounded-xl border border-gray-200 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                      className="w-full min-w-0 rounded-xl border border-gray-200 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
                     />
                   </div>
                 </div>
@@ -592,9 +592,9 @@ const AdminSettings = () => {
               Store Logo Upload
             </label>
 
-            <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 p-5">
-              <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-                <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-white p-2">
+            <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 p-3 sm:p-5">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
+                <div className="flex h-28 w-28 shrink-0 items-center justify-center self-center overflow-hidden rounded-xl border border-gray-200 bg-white p-2 sm:self-auto">
                   {settings.logo_url ? (
                     <img
                       src={settings.logo_url}
@@ -609,7 +609,7 @@ const AdminSettings = () => {
                   )}
                 </div>
 
-                <div className="flex-1">
+                <div className="min-w-0 flex-1">
                   <p className="mb-2 text-sm font-semibold text-gray-800">
                     আপনার স্টোরের Logo নির্বাচন করুন
                   </p>
@@ -619,7 +619,7 @@ const AdminSettings = () => {
 
                   <label
                     htmlFor="logo_upload"
-                    className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition ${
+                    className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white transition sm:w-auto sm:px-5 ${
                       uploading
                         ? "cursor-not-allowed bg-gray-400"
                         : "bg-green-700 hover:bg-green-800"
@@ -650,7 +650,7 @@ const AdminSettings = () => {
               </div>
             </div>
 
-            <div className="mt-4">
+            <div className="mt-4 min-w-0">
               <label
                 htmlFor="logo_url"
                 className="mb-2 block text-sm font-semibold text-gray-700"
@@ -664,27 +664,27 @@ const AdminSettings = () => {
                 value={settings.logo_url || ""}
                 onChange={handleChange}
                 placeholder="https://example.com/logo.png"
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                className="w-full min-w-0 rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
               />
             </div>
           </div>
         </div>
 
         {/* Contact Information */}
-        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7">
+        <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-7">
           <h2 className="mb-1 text-lg font-bold text-gray-900">
             Contact Information
           </h2>
-          <p className="mb-6 text-sm text-gray-500">
+          <p className="mb-5 text-sm text-gray-500 sm:mb-6">
             কাস্টমাররা যেসব মাধ্যমে আপনার সঙ্গে যোগাযোগ করবেন।
           </p>
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
             {fields.slice(2, 6).map((field) => {
               const Icon = field.icon;
 
               return (
-                <div key={field.name}>
+                <div key={field.name} className="min-w-0">
                   <label
                     htmlFor={field.name}
                     className="mb-2 block text-sm font-semibold text-gray-700"
@@ -703,7 +703,7 @@ const AdminSettings = () => {
                       value={settings[field.name] || ""}
                       onChange={handleChange}
                       placeholder={field.placeholder}
-                      className="w-full rounded-xl border border-gray-200 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                      className="w-full min-w-0 rounded-xl border border-gray-200 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
                     />
                   </div>
                 </div>
@@ -713,20 +713,20 @@ const AdminSettings = () => {
         </div>
 
         {/* Social Media & Currency */}
-        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7">
+        <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-7">
           <h2 className="mb-1 text-lg font-bold text-gray-900">
             Social Media & Currency
           </h2>
-          <p className="mb-6 text-sm text-gray-500">
+          <p className="mb-5 text-sm text-gray-500 sm:mb-6">
             সোশ্যাল মিডিয়া লিংক এবং মুদ্রার প্রতীক নির্ধারণ করুন।
           </p>
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
             {fields.slice(6).map((field) => {
               const Icon = field.icon;
 
               return (
-                <div key={field.name}>
+                <div key={field.name} className="min-w-0">
                   <label
                     htmlFor={field.name}
                     className="mb-2 block text-sm font-semibold text-gray-700"
@@ -745,7 +745,7 @@ const AdminSettings = () => {
                       value={settings[field.name] || ""}
                       onChange={handleChange}
                       placeholder={field.placeholder}
-                      className="w-full rounded-xl border border-gray-200 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                      className="w-full min-w-0 rounded-xl border border-gray-200 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
                     />
                   </div>
                 </div>
@@ -777,12 +777,12 @@ const AdminSettings = () => {
       </form>
 
       {/* Admin Password Change */}
-      <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7">
-        <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-50 text-green-700">
+      <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-7">
+        <div className="mb-6 flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-50 text-green-700 sm:h-12 sm:w-12">
             <KeyRound size={23} />
           </div>
-          <div>
+          <div className="min-w-0">
             <h2 className="text-lg font-bold text-gray-900">
               Change Admin Password
             </h2>
@@ -795,7 +795,7 @@ const AdminSettings = () => {
         {passwordMessage.text && (
           <div
             role="alert"
-            className={`mb-5 flex items-start gap-3 rounded-xl p-4 text-sm ${
+            className={`mb-5 flex items-start gap-3 rounded-xl p-3 text-sm sm:p-4 ${
               passwordMessage.type === "success"
                 ? "bg-green-50 text-green-800"
                 : "bg-red-50 text-red-700"
@@ -806,7 +806,7 @@ const AdminSettings = () => {
             ) : (
               <AlertCircle size={19} className="shrink-0" />
             )}
-            <p>{passwordMessage.text}</p>
+            <p className="min-w-0 break-words">{passwordMessage.text}</p>
           </div>
         )}
 
@@ -828,7 +828,7 @@ const AdminSettings = () => {
               placeholder: "নতুন Password আবার লিখুন",
             },
           ].map((field) => (
-            <div key={field.name}>
+            <div key={field.name} className="min-w-0">
               <label
                 htmlFor={`password-${field.name}`}
                 className="mb-2 block text-sm font-semibold text-gray-700"
@@ -856,7 +856,7 @@ const AdminSettings = () => {
                   }
                   required
                   minLength={field.name === "current" ? undefined : 8}
-                  className="w-full rounded-xl border border-gray-200 py-3 pl-10 pr-12 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                  className="w-full min-w-0 rounded-xl border border-gray-200 py-3 pl-10 pr-12 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
                 />
 
                 <button
@@ -879,7 +879,7 @@ const AdminSettings = () => {
             </div>
           ))}
 
-          <div className="rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-800">
+          <div className="rounded-xl bg-amber-50 p-3 text-sm leading-6 text-amber-800 sm:p-4">
             নিরাপত্তার জন্য বর্তমান Password যাচাই করার পর নতুন Password সেট করা
             হবে। অন্তত ৮ অক্ষরের শক্তিশালী Password ব্যবহার করুন।
           </div>

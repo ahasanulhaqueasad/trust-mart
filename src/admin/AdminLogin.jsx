@@ -76,14 +76,15 @@ const AdminLogin = () => {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f4f6f1] px-4 py-8 md:px-8">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f4f6f1] px-3 py-6 sm:px-4 sm:py-8 md:px-8">
       {/* Background Decorations */}
       <div
-        className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#173f2b]/10 blur-3xl"
+        className="pointer-events-none absolute -left-32 -top-32 h-72 w-72 rounded-full bg-[#173f2b]/10 blur-3xl sm:h-96 sm:w-96"
         aria-hidden="true"
       />
+
       <div
-        className="pointer-events-none absolute -bottom-40 -right-32 h-[450px] w-[450px] rounded-full bg-[#efc66f]/20 blur-3xl"
+        className="pointer-events-none absolute -bottom-40 -right-32 h-80 w-80 rounded-full bg-[#efc66f]/20 blur-3xl sm:h-[450px] sm:w-[450px]"
         aria-hidden="true"
       />
 
@@ -91,7 +92,7 @@ const AdminLogin = () => {
         initial={{ opacity: 0, y: 25 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="relative z-10 grid w-full max-w-6xl overflow-hidden rounded-[28px] bg-white shadow-2xl lg:grid-cols-2"
+        className="relative z-10 grid w-full max-w-6xl overflow-hidden rounded-2xl bg-white shadow-2xl sm:rounded-[28px] lg:grid-cols-2"
       >
         {/* Left Welcome Section */}
         <div className="relative hidden min-h-[650px] flex-col justify-between overflow-hidden bg-[#173f2b] p-12 text-white lg:flex xl:p-16">
@@ -100,10 +101,12 @@ const AdminLogin = () => {
             className="absolute -right-28 -top-28 h-80 w-80 rounded-full border border-white/10"
             aria-hidden="true"
           />
+
           <div
             className="absolute -right-16 -top-16 h-56 w-56 rounded-full border border-white/10"
             aria-hidden="true"
           />
+
           <div
             className="absolute -bottom-36 -left-20 h-80 w-80 rounded-full bg-[#efc66f]/10 blur-2xl"
             aria-hidden="true"
@@ -170,15 +173,15 @@ const AdminLogin = () => {
         </div>
 
         {/* Right Login Section */}
-        <div className="flex items-center justify-center px-6 py-12 sm:px-12 lg:px-14">
-          <div className="w-full max-w-md">
+        <div className="flex min-w-0 items-center justify-center px-4 py-8 sm:px-12 sm:py-12 lg:px-14">
+          <div className="w-full min-w-0 max-w-md">
             {/* Mobile Logo */}
-            <div className="mb-10 text-center lg:hidden">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#173f2b] text-[#efc66f] shadow-lg">
+            <div className="mb-8 text-center sm:mb-10 lg:hidden">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#173f2b] text-[#efc66f] shadow-lg sm:h-16 sm:w-16">
                 <ShoppingBag size={30} />
               </div>
 
-              <h2 className="text-2xl font-extrabold text-[#173f2b]">
+              <h2 className="text-xl font-extrabold text-[#173f2b] sm:text-2xl">
                 TRUST MART
               </h2>
 
@@ -188,20 +191,20 @@ const AdminLogin = () => {
             </div>
 
             {/* Login Heading */}
-            <div className="mb-8">
-              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#173f2b]/10 text-[#173f2b]">
+            <div className="mb-7 sm:mb-8">
+              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#173f2b]/10 text-[#173f2b] sm:h-14 sm:w-14">
                 <ShieldCheck size={30} />
               </div>
 
-              <p className="mb-2 text-sm font-semibold uppercase tracking-[2px] text-[#b58a36]">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[2px] text-[#b58a36] sm:text-sm">
                 Secure Administration
               </p>
 
-              <h1 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">
+              <h1 className="text-2xl font-extrabold text-gray-900 sm:text-4xl">
                 Admin Login
               </h1>
 
-              <p className="mt-3 leading-7 text-gray-500">
+              <p className="mt-3 text-sm leading-7 text-gray-500 sm:text-base">
                 আপনার Admin Account-এ প্রবেশ করতে Email ও Password দিন।
               </p>
             </div>
@@ -213,7 +216,7 @@ const AdminLogin = () => {
                 animate={{ opacity: 1, y: 0 }}
                 role="alert"
                 aria-live="polite"
-                className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+                className="mb-6 break-words rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
               >
                 {error}
               </motion.div>
@@ -246,7 +249,7 @@ const AdminLogin = () => {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="admin@example.com"
                     disabled={loading}
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50 py-4 pl-12 pr-4 text-gray-800 outline-none transition-all placeholder:text-gray-400 focus:border-[#173f2b] focus:bg-white focus:ring-4 focus:ring-[#173f2b]/10 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="w-full min-w-0 rounded-xl border border-gray-200 bg-gray-50 py-3.5 pl-12 pr-4 text-sm text-gray-800 outline-none transition-all placeholder:text-gray-400 focus:border-[#173f2b] focus:bg-white focus:ring-4 focus:ring-[#173f2b]/10 disabled:cursor-not-allowed disabled:opacity-60 sm:py-4 sm:text-base"
                   />
                 </div>
               </div>
@@ -278,7 +281,7 @@ const AdminLogin = () => {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
                     disabled={loading}
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50 py-4 pl-12 pr-12 text-gray-800 outline-none transition-all placeholder:text-gray-400 focus:border-[#173f2b] focus:bg-white focus:ring-4 focus:ring-[#173f2b]/10 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="w-full min-w-0 rounded-xl border border-gray-200 bg-gray-50 py-3.5 pl-12 pr-12 text-sm text-gray-800 outline-none transition-all placeholder:text-gray-400 focus:border-[#173f2b] focus:bg-white focus:ring-4 focus:ring-[#173f2b]/10 disabled:cursor-not-allowed disabled:opacity-60 sm:py-4 sm:text-base"
                   />
 
                   <button
@@ -300,19 +303,19 @@ const AdminLogin = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="group flex w-full items-center justify-center gap-3 rounded-xl bg-[#173f2b] py-4 font-bold text-white shadow-lg shadow-[#173f2b]/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#1d5638] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                className="group flex w-full items-center justify-center gap-2 rounded-xl bg-[#173f2b] px-3 py-3.5 text-center text-sm font-bold text-white shadow-lg shadow-[#173f2b]/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#1d5638] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 sm:gap-3 sm:py-4 sm:text-base"
               >
                 {loading ? (
                   <>
-                    <LoaderCircle size={21} className="animate-spin" />
+                    <LoaderCircle size={21} className="shrink-0 animate-spin" />
                     যাচাই করা হচ্ছে...
                   </>
                 ) : (
                   <>
-                    Admin Panel-এ প্রবেশ করুন
+                    <span>Admin Panel-এ প্রবেশ করুন</span>
                     <ArrowRight
                       size={19}
-                      className="transition-transform group-hover:translate-x-1"
+                      className="shrink-0 transition-transform group-hover:translate-x-1"
                     />
                   </>
                 )}
@@ -320,7 +323,7 @@ const AdminLogin = () => {
             </form>
 
             {/* Security Notice */}
-            <div className="mt-7 flex items-start gap-3 rounded-xl border border-[#173f2b]/10 bg-[#f5f6ef] p-4">
+            <div className="mt-6 flex items-start gap-3 rounded-xl border border-[#173f2b]/10 bg-[#f5f6ef] p-3 sm:mt-7 sm:p-4">
               <ShieldCheck
                 size={21}
                 className="mt-0.5 shrink-0 text-[#173f2b]"
@@ -333,7 +336,7 @@ const AdminLogin = () => {
             </div>
 
             {/* Back to Website */}
-            <div className="mt-8 text-center">
+            <div className="mt-7 text-center sm:mt-8">
               <Link
                 to="/"
                 className="inline-flex items-center gap-2 text-sm font-semibold text-gray-500 transition hover:text-[#173f2b]"
@@ -344,7 +347,7 @@ const AdminLogin = () => {
             </div>
 
             {/* Mobile Footer */}
-            <p className="mt-8 text-center text-xs text-gray-400 lg:hidden">
+            <p className="mt-7 text-center text-xs text-gray-400 sm:mt-8 lg:hidden">
               © {new Date().getFullYear()} Trust Mart. All rights reserved.
             </p>
           </div>

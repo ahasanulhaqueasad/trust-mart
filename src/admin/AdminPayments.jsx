@@ -234,15 +234,16 @@ const AdminPayments = () => {
   }, [orders]);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-100 text-green-700">
+    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-5 sm:space-y-6">
+      {/* Page Heading */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-700 sm:h-12 sm:w-12">
             <CreditCard size={25} />
           </div>
 
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900">
+          <div className="min-w-0">
+            <h2 className="text-xl font-bold text-gray-900 sm:text-2xl">
               Payments Management
             </h2>
             <p className="mt-1 text-sm text-gray-500">
@@ -255,74 +256,82 @@ const AdminPayments = () => {
           type="button"
           onClick={handleRefresh}
           disabled={loading}
-          className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 disabled:opacity-50"
+          className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 disabled:opacity-50 sm:w-auto"
         >
           <RefreshCw size={17} className={loading ? "animate-spin" : ""} />
           Refresh
         </button>
       </div>
 
+      {/* Error */}
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 sm:p-4"
         >
           <AlertCircle size={19} className="mt-0.5 shrink-0" />
-          <span className="break-words">{error}</span>
+          <span className="min-w-0 break-words">{error}</span>
         </div>
       )}
 
+      {/* Success */}
       {success && (
         <div
           role="status"
-          className="flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
+          className="flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-700 sm:p-4"
         >
           <CheckCircle size={19} className="mt-0.5 shrink-0" />
-          {success}
+          <span className="min-w-0 break-words">{success}</span>
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-gray-500">Total Orders</p>
-            <CreditCard className="text-blue-600" size={21} />
+      {/* Statistics */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+        <div className="min-w-0 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs text-gray-500 sm:text-sm">Total Orders</p>
+            <CreditCard className="shrink-0 text-blue-600" size={21} />
           </div>
-          <p className="mt-3 text-3xl font-bold text-gray-900">{stats.total}</p>
+          <p className="mt-3 text-2xl font-bold text-gray-900 sm:text-3xl">
+            {stats.total}
+          </p>
         </div>
 
-        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-gray-500">Paid Payments</p>
-            <CheckCircle className="text-green-600" size={21} />
+        <div className="min-w-0 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs text-gray-500 sm:text-sm">Paid Payments</p>
+            <CheckCircle className="shrink-0 text-green-600" size={21} />
           </div>
-          <p className="mt-3 text-3xl font-bold text-green-700">{stats.paid}</p>
+          <p className="mt-3 text-2xl font-bold text-green-700 sm:text-3xl">
+            {stats.paid}
+          </p>
         </div>
 
-        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-gray-500">Pending Payments</p>
-            <Clock className="text-amber-500" size={21} />
+        <div className="min-w-0 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs text-gray-500 sm:text-sm">Pending Payments</p>
+            <Clock className="shrink-0 text-amber-500" size={21} />
           </div>
-          <p className="mt-3 text-3xl font-bold text-amber-600">
+          <p className="mt-3 text-2xl font-bold text-amber-600 sm:text-3xl">
             {stats.pending}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-gray-500">Paid Amount</p>
-            <Banknote className="text-emerald-600" size={21} />
+        <div className="min-w-0 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs text-gray-500 sm:text-sm">Paid Amount</p>
+            <Banknote className="shrink-0 text-emerald-600" size={21} />
           </div>
-          <p className="mt-3 text-2xl font-bold text-gray-900">
+          <p className="mt-3 break-words text-xl font-bold text-gray-900 sm:text-2xl">
             {formatPrice(stats.revenue)}
           </p>
         </div>
       </div>
 
-      <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5">
+      {/* Search and Filters */}
+      <section className="min-w-0 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm sm:p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="relative w-full lg:max-w-md">
+          <div className="relative w-full min-w-0 lg:max-w-md">
             <Search
               size={19}
               className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
@@ -332,7 +341,7 @@ const AdminPayments = () => {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Order, Customer, Phone বা Transaction ID..."
-              className="w-full rounded-xl border border-gray-200 py-3 pl-11 pr-4 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+              className="w-full min-w-0 rounded-xl border border-gray-200 py-3 pl-11 pr-4 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
             />
           </div>
 
@@ -347,7 +356,7 @@ const AdminPayments = () => {
                 key={item.value}
                 type="button"
                 onClick={() => setFilter(item.value)}
-                className={`rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
+                className={`rounded-lg px-3 py-2.5 text-sm font-semibold transition sm:px-4 ${
                   filter === item.value
                     ? "bg-green-700 text-white"
                     : "bg-gray-100 text-gray-600 hover:bg-gray-200"
@@ -360,8 +369,9 @@ const AdminPayments = () => {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
+      {/* Payment Records */}
+      <section className="min-w-0 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-4 sm:px-5">
           <div>
             <h3 className="font-bold text-gray-900">Payment Records</h3>
             <p className="mt-1 text-xs text-gray-500">
@@ -386,18 +396,34 @@ const AdminPayments = () => {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="w-full overflow-x-auto">
             <table className="w-full min-w-[1000px] text-left text-sm">
               <thead className="bg-gray-50 text-xs uppercase text-gray-500">
                 <tr>
-                  <th className="px-5 py-4 font-semibold">Order</th>
-                  <th className="px-5 py-4 font-semibold">Customer</th>
-                  <th className="px-5 py-4 font-semibold">Payment</th>
-                  <th className="px-5 py-4 font-semibold">Transaction ID</th>
-                  <th className="px-5 py-4 font-semibold">Amount</th>
-                  <th className="px-5 py-4 font-semibold">Status</th>
-                  <th className="px-5 py-4 font-semibold">Date</th>
-                  <th className="px-5 py-4 text-right font-semibold">Action</th>
+                  <th className="whitespace-nowrap px-5 py-4 font-semibold">
+                    Order
+                  </th>
+                  <th className="whitespace-nowrap px-5 py-4 font-semibold">
+                    Customer
+                  </th>
+                  <th className="whitespace-nowrap px-5 py-4 font-semibold">
+                    Payment
+                  </th>
+                  <th className="whitespace-nowrap px-5 py-4 font-semibold">
+                    Transaction ID
+                  </th>
+                  <th className="whitespace-nowrap px-5 py-4 font-semibold">
+                    Amount
+                  </th>
+                  <th className="whitespace-nowrap px-5 py-4 font-semibold">
+                    Status
+                  </th>
+                  <th className="whitespace-nowrap px-5 py-4 font-semibold">
+                    Date
+                  </th>
+                  <th className="whitespace-nowrap px-5 py-4 text-right font-semibold">
+                    Action
+                  </th>
                 </tr>
               </thead>
 
@@ -408,15 +434,15 @@ const AdminPayments = () => {
 
                   return (
                     <tr key={order.id} className="transition hover:bg-gray-50">
-                      <td className="px-5 py-4 font-semibold text-gray-900">
+                      <td className="whitespace-nowrap px-5 py-4 font-semibold text-gray-900">
                         #{order.order_number || order.id}
                       </td>
 
-                      <td className="px-5 py-4">
-                        <p className="font-semibold text-gray-800">
+                      <td className="max-w-56 px-5 py-4">
+                        <p className="break-words font-semibold text-gray-800">
                           {order.customer_name || "Customer"}
                         </p>
-                        <p className="mt-1 text-xs text-gray-500">
+                        <p className="mt-1 break-all text-xs text-gray-500">
                           {order.phone || "—"}
                         </p>
                       </td>
@@ -426,41 +452,41 @@ const AdminPayments = () => {
                           {order.payment_method || "—"}
                         </span>
                         {order.payment_number && (
-                          <p className="mt-1 text-xs text-gray-500">
+                          <p className="mt-1 break-all text-xs text-gray-500">
                             {order.payment_number}
                           </p>
                         )}
                       </td>
 
-                      <td className="px-5 py-4">
+                      <td className="max-w-40 px-5 py-4">
                         <span className="break-all font-mono text-xs text-gray-600">
                           {order.transaction_id || "—"}
                         </span>
                       </td>
 
-                      <td className="px-5 py-4 font-bold text-gray-900">
+                      <td className="whitespace-nowrap px-5 py-4 font-bold text-gray-900">
                         {formatPrice(order.total_amount)}
                       </td>
 
                       <td className="px-5 py-4">
                         <span
-                          className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${status.className}`}
+                          className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold ${status.className}`}
                         >
                           {status.label}
                         </span>
                       </td>
 
-                      <td className="px-5 py-4 text-xs text-gray-500">
+                      <td className="whitespace-nowrap px-5 py-4 text-xs text-gray-500">
                         {formatDate(order.created_at)}
                       </td>
 
-                      <td className="px-5 py-4 text-right">
+                      <td className="whitespace-nowrap px-5 py-4 text-right">
                         {!isPaid ? (
                           <button
                             type="button"
                             onClick={() => handleMarkPaid(order)}
                             disabled={updatingId !== null}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-green-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-green-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {updatingId === order.id ? (
                               <LoaderCircle

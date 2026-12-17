@@ -122,15 +122,15 @@ const Navbar = () => {
     }`;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#efc66f]/20 bg-gradient-to-r from-[#102e20] via-[#173f2b] to-[#102e20] shadow-[0_4px_25px_rgba(0,0,0,0.18)]">
+    <header className="sticky top-0 z-50 w-full border-b border-[#efc66f]/20 bg-gradient-to-r from-[#102e20] via-[#173f2b] to-[#102e20] shadow-[0_4px_25px_rgba(0,0,0,0.18)]">
       <nav aria-label="প্রধান নেভিগেশন">
-        <div className="container mx-auto px-4 lg:px-8">
-          <div className="flex h-[76px] items-center justify-between gap-4 lg:h-[84px]">
+        <div className="container mx-auto w-full min-w-0 px-3 sm:px-4 lg:px-8">
+          <div className="flex h-[68px] items-center justify-between gap-2 sm:h-[76px] sm:gap-4 lg:h-[84px]">
             {/* Brand Logo */}
             <Link
               to="/"
               onClick={closeMenu}
-              className="flex shrink-0 items-center"
+              className="flex min-w-0 shrink items-center"
               aria-label={`${settings.store_name} হোমপেজে যান`}
             >
               <img
@@ -145,12 +145,12 @@ const Navbar = () => {
                   event.currentTarget.onerror = null;
                   event.currentTarget.src = DEFAULT_SETTINGS.logo_url;
                 }}
-                className="h-11 w-44 object-contain object-left sm:h-12 sm:w-56"
+                className="h-10 w-36 max-w-full object-contain object-left sm:h-12 sm:w-56"
               />
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden h-full items-center gap-5 lg:flex xl:gap-7">
+            <div className="hidden h-full items-center gap-3 lg:flex xl:gap-7">
               {navLinks.map((link) => (
                 <NavLink
                   key={link.path}
@@ -188,7 +188,7 @@ const Navbar = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp-এ যোগাযোগ করুন"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#efc66f]/40 bg-[#efc66f] px-4 text-sm font-bold text-[#173f2b] shadow-sm transition-colors duration-300 hover:bg-white"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#efc66f]/40 bg-[#efc66f] px-3 text-sm font-bold text-[#173f2b] shadow-sm transition-colors duration-300 hover:bg-white xl:px-4"
               >
                 <MessageCircle size={17} aria-hidden="true" />
                 WhatsApp
@@ -197,7 +197,7 @@ const Navbar = () => {
               <Link
                 to="/cart"
                 aria-label={`শপিং কার্ট, ${safeCartCount}টি পণ্য`}
-                className="group relative inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#efc66f]/30 bg-white/10 px-4 text-sm font-bold text-white transition-all duration-300 hover:border-[#efc66f] hover:bg-[#efc66f] hover:text-[#173f2b]"
+                className="group relative inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#efc66f]/30 bg-white/10 px-3 text-sm font-bold text-white transition-all duration-300 hover:border-[#efc66f] hover:bg-[#efc66f] hover:text-[#173f2b] xl:px-4"
               >
                 <ShoppingCart
                   size={19}
@@ -214,7 +214,7 @@ const Navbar = () => {
             </div>
 
             {/* Mobile Actions */}
-            <div className="flex items-center gap-2 lg:hidden">
+            <div className="flex shrink-0 items-center gap-2 lg:hidden">
               <Link
                 to="/cart"
                 onClick={closeMenu}
@@ -229,7 +229,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => setIsOpen((previous) => !previous)}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-[#efc66f] hover:text-[#173f2b]"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-[#efc66f] hover:text-[#173f2b]"
                 aria-label={isOpen ? "মেনু বন্ধ করুন" : "মেনু খুলুন"}
                 aria-expanded={isOpen}
                 aria-controls="mobile-navigation"
@@ -289,7 +289,7 @@ const Navbar = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="WhatsApp-এ যোগাযোগ করুন"
-                      className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#efc66f] font-bold text-[#173f2b] transition hover:bg-white"
+                      className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#efc66f] px-3 text-center font-bold text-[#173f2b] transition hover:bg-white"
                     >
                       <MessageCircle size={19} aria-hidden="true" />
                       WhatsApp-এ যোগাযোগ করুন
@@ -299,10 +299,12 @@ const Navbar = () => {
                       <a
                         href={phoneLink}
                         aria-label={`${settings.support_phone} নম্বরে ফোন করুন`}
-                        className="flex h-12 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 font-semibold text-white transition hover:border-[#efc66f] hover:text-[#efc66f]"
+                        className="flex h-12 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 font-semibold text-white transition hover:border-[#efc66f] hover:text-[#efc66f]"
                       >
                         <Phone size={18} aria-hidden="true" />
-                        {settings.support_phone}
+                        <span className="break-all">
+                          {settings.support_phone}
+                        </span>
                       </a>
                     )}
                   </div>

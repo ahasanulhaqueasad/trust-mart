@@ -145,7 +145,7 @@ const AdminCustomers = () => {
           type="button"
           onClick={handleRefresh}
           disabled={loading}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#123d32] px-4 py-3 text-sm font-semibold text-white transition hover:bg-green-900 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#123d32] px-4 py-3 text-sm font-semibold text-white transition hover:bg-green-900 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
           <RefreshCw size={17} className={loading ? "animate-spin" : ""} />
           Refresh
@@ -153,7 +153,7 @@ const AdminCustomers = () => {
       </div>
 
       {/* Statistics */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
         <StatCard
           title="Total Customers"
           value={customers.length}
@@ -170,10 +170,12 @@ const AdminCustomers = () => {
       </div>
 
       {/* Customer List */}
-      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-        <div className="flex flex-col gap-4 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+        <div className="flex flex-col gap-4 border-b border-gray-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Customer List</h3>
+            <h3 className="text-base font-bold text-gray-900 sm:text-lg">
+              Customer List
+            </h3>
 
             <p className="text-sm text-gray-500">
               মোট {filteredCustomers.length} জন কাস্টমার
@@ -234,7 +236,7 @@ const AdminCustomers = () => {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="w-full overflow-x-auto overscroll-x-contain">
             <table className="w-full min-w-[850px] text-left text-sm">
               <thead className="bg-gray-50 text-xs uppercase text-gray-500">
                 <tr>
@@ -249,14 +251,17 @@ const AdminCustomers = () => {
 
               <tbody className="divide-y divide-gray-100">
                 {filteredCustomers.map((customer) => (
-                  <tr key={customer.id} className="transition hover:bg-gray-50">
+                  <tr
+                    key={customer.id}
+                    className="align-top transition hover:bg-gray-50"
+                  >
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700">
                           <UserRound size={19} />
                         </div>
 
-                        <span className="font-semibold text-gray-800">
+                        <span className="break-words font-semibold text-gray-800">
                           {customer.name}
                         </span>
                       </div>
@@ -265,14 +270,14 @@ const AdminCustomers = () => {
                     <td className="px-5 py-4">
                       <div className="space-y-1">
                         {customer.phone && (
-                          <p className="flex items-center gap-2 text-gray-700">
+                          <p className="flex items-center gap-2 break-all text-gray-700">
                             <Phone size={14} />
                             {customer.phone}
                           </p>
                         )}
 
                         {customer.email && (
-                          <p className="flex items-center gap-2 text-xs text-gray-500">
+                          <p className="flex items-center gap-2 break-all text-xs text-gray-500">
                             <Mail size={14} />
                             {customer.email}
                           </p>
@@ -288,7 +293,9 @@ const AdminCustomers = () => {
                       <p className="flex items-start gap-2 text-gray-600">
                         <MapPin size={15} className="mt-0.5 shrink-0" />
 
-                        <span>{customer.address || "N/A"}</span>
+                        <span className="min-w-0 break-words">
+                          {customer.address || "N/A"}
+                        </span>
                       </p>
                     </td>
 
@@ -321,12 +328,14 @@ const AdminCustomers = () => {
 };
 
 const StatCard = ({ title, value, icon: Icon }) => (
-  <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+  <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
     <div className="flex items-center justify-between">
       <div>
-        <p className="text-sm font-medium text-gray-500">{title}</p>
+        <p className="text-xs font-medium text-gray-500 sm:text-sm">{title}</p>
 
-        <h3 className="mt-2 text-2xl font-extrabold text-gray-900">{value}</h3>
+        <h3 className="mt-2 break-words text-xl font-extrabold text-gray-900 sm:text-2xl">
+          {value}
+        </h3>
       </div>
 
       <div className="rounded-xl bg-green-50 p-3 text-green-700">

@@ -39,8 +39,6 @@ const getStoragePathFromPublicUrl = (imageUrl) => {
       url.pathname.slice(markerIndex + marker.length),
     );
 
-    // Product images are stored in the root of the products bucket.
-    // Do not delete nested files such as store/logo files.
     if (
       !path ||
       path.includes("/") ||
@@ -148,7 +146,6 @@ const AdminProducts = () => {
   }, []);
 
   // Initial loading
-  // Defer calls so state updates do not happen synchronously inside the effect.
   useEffect(() => {
     let active = true;
 
@@ -529,18 +526,18 @@ const AdminProducts = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen min-w-0 bg-gray-100">
       {/* Header */}
       <header className="bg-green-800 text-white shadow-lg">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5">
-          <div>
-            <h1 className="text-xl font-bold">Trust Mart Admin</h1>
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-3 py-4 sm:gap-4 sm:px-4 sm:py-5 lg:px-6">
+          <div className="min-w-0">
+            <h1 className="text-lg font-bold sm:text-xl">Trust Mart Admin</h1>
             <p className="text-xs text-green-100">Product Management</p>
           </div>
 
           <Link
             to="/admin"
-            className="flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-green-800 transition hover:bg-green-50"
+            className="flex shrink-0 items-center gap-2 rounded-lg bg-white px-3 py-2 text-xs font-medium text-green-800 transition hover:bg-green-50 sm:px-4 sm:text-sm"
           >
             <ArrowLeft size={17} />
             Dashboard
@@ -548,11 +545,11 @@ const AdminProducts = () => {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-8">
+      <main className="mx-auto w-full max-w-7xl min-w-0 px-3 py-5 sm:px-4 sm:py-8 lg:px-6">
         {/* Page Heading */}
-        <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900">
+        <div className="mb-7 flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="min-w-0">
+            <h2 className="text-xl font-bold text-gray-900 sm:text-2xl">
               Product Management
             </h2>
             <p className="mt-1 text-sm text-gray-500">
@@ -564,7 +561,7 @@ const AdminProducts = () => {
             type="button"
             onClick={openAddForm}
             disabled={saving || deletingId !== null}
-            className="flex items-center gap-2 rounded-lg bg-green-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             <Plus size={18} />
             Add New Product
@@ -575,7 +572,7 @@ const AdminProducts = () => {
         {error && (
           <div
             role="alert"
-            className="mb-5 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+            className="mb-5 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 sm:p-4"
           >
             <AlertCircle size={18} className="mt-0.5 shrink-0" />
             <p className="break-words">{error}</p>
@@ -585,41 +582,41 @@ const AdminProducts = () => {
         {success && (
           <div
             role="status"
-            className="mb-5 flex items-start gap-2 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-700"
+            className="mb-5 flex items-start gap-2 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700 sm:p-4"
           >
             <CheckCircle size={18} className="mt-0.5 shrink-0" />
-            <p>{success}</p>
+            <p className="break-words">{success}</p>
           </div>
         )}
 
         {/* Statistics */}
-        <div className="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-xl bg-white p-5 shadow-sm">
+        <div className="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+          <div className="rounded-xl bg-white p-4 shadow-sm sm:p-5">
             <div className="flex items-center justify-between">
               <p className="text-sm text-gray-500">Total Products</p>
               <Package className="text-blue-600" />
             </div>
-            <p className="mt-3 text-3xl font-bold text-gray-900">
+            <p className="mt-3 text-2xl font-bold text-gray-900 sm:text-3xl">
               {products.length}
             </p>
           </div>
 
-          <div className="rounded-xl bg-white p-5 shadow-sm">
+          <div className="rounded-xl bg-white p-4 shadow-sm sm:p-5">
             <div className="flex items-center justify-between">
               <p className="text-sm text-gray-500">Active Products</p>
               <CheckCircle className="text-green-600" />
             </div>
-            <p className="mt-3 text-3xl font-bold text-gray-900">
+            <p className="mt-3 text-2xl font-bold text-gray-900 sm:text-3xl">
               {activeProducts}
             </p>
           </div>
 
-          <div className="rounded-xl bg-white p-5 shadow-sm">
+          <div className="rounded-xl bg-white p-4 shadow-sm sm:col-span-2 sm:p-5 lg:col-span-1">
             <div className="flex items-center justify-between">
               <p className="text-sm text-gray-500">Inactive Products</p>
               <Package className="text-orange-500" />
             </div>
-            <p className="mt-3 text-3xl font-bold text-gray-900">
+            <p className="mt-3 text-2xl font-bold text-gray-900 sm:text-3xl">
               {inactiveProducts}
             </p>
           </div>
@@ -628,8 +625,8 @@ const AdminProducts = () => {
         {/* Product Form */}
         {showForm && (
           <section className="mb-8 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-            <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
-              <div>
+            <div className="flex items-center justify-between gap-3 border-b border-gray-200 px-4 py-4 sm:px-5">
+              <div className="min-w-0">
                 <h3 className="font-bold text-gray-900">
                   {editingId !== null ? "Edit Product" : "Add New Product"}
                 </h3>
@@ -643,16 +640,16 @@ const AdminProducts = () => {
                 onClick={closeForm}
                 disabled={saving}
                 aria-label="Close form"
-                className="rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 disabled:opacity-50"
+                className="shrink-0 rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 disabled:opacity-50"
               >
                 <X size={20} />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-5">
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <form onSubmit={handleSubmit} className="p-4 sm:p-5">
+              <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
                 {/* Product Name */}
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor="product-name"
                     className="mb-2 block text-sm font-medium text-gray-700"
@@ -667,12 +664,12 @@ const AdminProducts = () => {
                     required
                     disabled={saving}
                     placeholder="যেমন: কালোজিরার মধু"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100"
+                    className="w-full min-w-0 rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100"
                   />
                 </div>
 
                 {/* Dynamic Category Dropdown */}
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor="product-category"
                     className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-700"
@@ -687,7 +684,7 @@ const AdminProducts = () => {
                     onChange={handleCategoryChange}
                     required
                     disabled={categoriesLoading || saving}
-                    className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:cursor-not-allowed disabled:bg-gray-100"
+                    className="w-full min-w-0 rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:cursor-not-allowed disabled:bg-gray-100"
                   >
                     <option value="">
                       {categoriesLoading
@@ -728,7 +725,7 @@ const AdminProducts = () => {
                     )}
 
                   {form.category_slug && selectedCategoryExists && (
-                    <p className="mt-2 text-xs text-green-700">
+                    <p className="mt-2 break-words text-xs text-green-700">
                       Selected: {form.category} / {form.category_slug}
                     </p>
                   )}
@@ -753,7 +750,7 @@ const AdminProducts = () => {
                 </div>
 
                 {/* Price */}
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor="product-price"
                     className="mb-2 block text-sm font-medium text-gray-700"
@@ -771,12 +768,12 @@ const AdminProducts = () => {
                     required
                     disabled={saving}
                     placeholder="যেমন: 1000"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100"
+                    className="w-full min-w-0 rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100"
                   />
                 </div>
 
                 {/* Unit */}
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor="product-unit"
                     className="mb-2 block text-sm font-medium text-gray-700"
@@ -790,12 +787,12 @@ const AdminProducts = () => {
                     onChange={handleChange}
                     disabled={saving}
                     placeholder="কেজি / পিস / লিটার"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100"
+                    className="w-full min-w-0 rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100"
                   />
                 </div>
 
                 {/* Stock */}
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor="product-stock"
                     className="mb-2 block text-sm font-medium text-gray-700"
@@ -811,12 +808,12 @@ const AdminProducts = () => {
                     value={form.stock}
                     onChange={handleChange}
                     disabled={saving}
-                    className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100"
+                    className="w-full min-w-0 rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100"
                   />
                 </div>
 
                 {/* Product Image Upload */}
-                <div className="md:col-span-2">
+                <div className="min-w-0 md:col-span-2">
                   <label
                     htmlFor="product-image-file"
                     className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-700"
@@ -831,7 +828,7 @@ const AdminProducts = () => {
                     accept="image/*"
                     onChange={handleImageChange}
                     disabled={saving}
-                    className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-green-50 file:px-4 file:py-2 file:font-semibold file:text-green-700 hover:file:bg-green-100"
+                    className="w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-3 text-sm file:mr-2 file:rounded-md file:border-0 file:bg-green-50 file:px-3 file:py-2 file:font-semibold file:text-green-700 hover:file:bg-green-100 sm:px-4"
                   />
 
                   <p className="mt-2 text-xs text-gray-500">
@@ -839,16 +836,16 @@ const AdminProducts = () => {
                   </p>
 
                   {selectedImageFile && (
-                    <div className="mt-2 flex items-center gap-2 text-xs text-green-700">
+                    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-green-700">
                       <CheckCircle size={14} />
-                      <span className="break-all">
+                      <span className="min-w-0 break-all">
                         {selectedImageFile.name}
                       </span>
                       <button
                         type="button"
                         onClick={clearSelectedImage}
                         disabled={saving}
-                        className="font-semibold underline disabled:opacity-50"
+                        className="shrink-0 font-semibold underline disabled:opacity-50"
                       >
                         Remove
                       </button>
@@ -865,13 +862,13 @@ const AdminProducts = () => {
                         key={imagePreviewUrl || form.image}
                         src={imagePreviewUrl || form.image}
                         alt="Product preview"
-                        className="h-32 w-32 rounded-lg border border-gray-200 bg-gray-50 object-cover"
+                        className="h-32 w-32 max-w-full rounded-lg border border-gray-200 bg-gray-50 object-cover"
                         onError={(event) => {
                           event.currentTarget.style.display = "none";
                         }}
                       />
                     ) : (
-                      <div className="flex h-32 w-32 items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 text-xs text-gray-400">
+                      <div className="flex h-32 w-32 max-w-full items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 text-xs text-gray-400">
                         No image selected
                       </div>
                     )}
@@ -889,13 +886,13 @@ const AdminProducts = () => {
                       onChange={handleChange}
                       disabled={saving || Boolean(selectedImageFile)}
                       placeholder="/images/honey/kalozira.png অথবা https://..."
-                      className="mt-2 w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100"
+                      className="mt-2 w-full min-w-0 rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100"
                     />
                   </details>
                 </div>
 
                 {/* Description */}
-                <div className="md:col-span-2">
+                <div className="min-w-0 md:col-span-2">
                   <label
                     htmlFor="product-description"
                     className="mb-2 block text-sm font-medium text-gray-700"
@@ -910,12 +907,12 @@ const AdminProducts = () => {
                     onChange={handleChange}
                     disabled={saving}
                     placeholder="পণ্যের বিস্তারিত বিবরণ লিখুন..."
-                    className="w-full resize-y rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100"
+                    className="w-full min-w-0 resize-y rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100"
                   />
                 </div>
 
                 {/* Active Status */}
-                <div className="md:col-span-2">
+                <div className="min-w-0 md:col-span-2">
                   <label className="flex cursor-pointer items-center gap-3 rounded-lg bg-gray-50 p-4">
                     <input
                       type="checkbox"
@@ -923,7 +920,7 @@ const AdminProducts = () => {
                       checked={form.is_active}
                       onChange={handleChange}
                       disabled={saving}
-                      className="h-4 w-4 accent-green-700"
+                      className="h-4 w-4 shrink-0 accent-green-700"
                     />
                     <span className="text-sm font-medium text-gray-700">
                       Product Active রাখুন
@@ -933,12 +930,12 @@ const AdminProducts = () => {
               </div>
 
               {/* Form Actions */}
-              <div className="mt-6 flex flex-wrap justify-end gap-3 border-t border-gray-100 pt-5">
+              <div className="mt-6 flex flex-col-reverse justify-end gap-3 border-t border-gray-100 pt-5 sm:flex-row">
                 <button
                   type="button"
                   onClick={closeForm}
                   disabled={saving}
-                  className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+                  className="w-full rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50 sm:w-auto"
                 >
                   Cancel
                 </button>
@@ -946,7 +943,7 @@ const AdminProducts = () => {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex items-center gap-2 rounded-lg bg-green-700 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-700 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                 >
                   {saving ? (
                     <LoaderCircle size={17} className="animate-spin" />
@@ -966,8 +963,8 @@ const AdminProducts = () => {
         )}
 
         {/* Search and Refresh */}
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="relative w-full max-w-md">
+        <div className="mb-5 flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="relative w-full min-w-0 sm:max-w-md">
             <Search
               size={18}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
@@ -978,7 +975,7 @@ const AdminProducts = () => {
               onChange={(event) => setSearch(event.target.value)}
               placeholder="পণ্যের নাম বা Category দিয়ে খুঁজুন..."
               aria-label="Search products"
-              className="w-full rounded-lg border border-gray-300 bg-white py-3 pl-10 pr-4 text-sm outline-none focus:border-green-600"
+              className="w-full min-w-0 rounded-lg border border-gray-300 bg-white py-3 pl-10 pr-4 text-sm outline-none focus:border-green-600"
             />
           </div>
 
@@ -991,7 +988,7 @@ const AdminProducts = () => {
             disabled={
               loading || categoriesLoading || saving || deletingId !== null
             }
-            className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+            className="flex w-full shrink-0 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50 sm:w-auto"
           >
             <RefreshCw
               size={16}
@@ -1002,25 +999,25 @@ const AdminProducts = () => {
         </div>
 
         {/* Products List */}
-        <div className="overflow-hidden rounded-xl bg-white shadow-sm">
-          <div className="border-b border-gray-200 px-5 py-4">
+        <div className="min-w-0 overflow-hidden rounded-xl bg-white shadow-sm">
+          <div className="border-b border-gray-200 px-4 py-4 sm:px-5">
             <h3 className="font-bold text-gray-900">
               All Products ({filteredProducts.length})
             </h3>
           </div>
 
           {loading ? (
-            <div className="flex items-center justify-center gap-2 py-16 text-gray-500">
+            <div className="flex items-center justify-center gap-2 px-4 py-16 text-sm text-gray-500">
               <LoaderCircle className="animate-spin" />
               Loading products...
             </div>
           ) : filteredProducts.length === 0 ? (
-            <div className="py-16 text-center text-gray-500">
+            <div className="px-4 py-16 text-center text-gray-500">
               <Package size={38} className="mx-auto mb-3" />
               <p>কোনো Product পাওয়া যায়নি।</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="w-full overflow-x-auto overscroll-x-contain">
               <table className="w-full min-w-[850px] text-left text-sm">
                 <thead className="bg-gray-50 text-gray-600">
                   <tr>
@@ -1054,8 +1051,8 @@ const AdminProducts = () => {
                             )}
                           </div>
 
-                          <div>
-                            <p className="font-semibold text-gray-900">
+                          <div className="min-w-0">
+                            <p className="break-words font-semibold text-gray-900">
                               {product.name}
                             </p>
                             <p className="mt-1 text-xs text-gray-500">
